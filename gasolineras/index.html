@@ -7,181 +7,367 @@
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Gasolineras">
-<title>Gasolineras</title>
+<meta name="apple-mobile-web-app-title" content="Gasofa">
+<meta name="description" content="Gasofa: gasolina barata cerca de ti, con los precios oficiales del Ministerio.">
+<title>Gasofa · Gasolina barata cerca de ti</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-:root{--bg:#f2f2f7;--cell:#fff;--ink:#000;--sec:#3c3c4399;--sep:#3c3c434a;--fill:#7676801f;--seg:#fff;--blue:#007aff;--green:#34c759;--bar:#f2f2f7cc}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--cell:#1c1c1e;--ink:#fff;--sec:#ebebf599;--sep:#54545899;--fill:#7676803d;--seg:#636366;--blue:#0a84ff;--green:#30d158;--bar:#000000cc}}
+:root{--bg:#f2f2f7;--cell:#fff;--ink:#000;--sec:#3c3c4399;--sep:#3c3c434a;--fill:#7676801f;--seg:#fff;--blue:#007aff;--green:#34c759;--red:#ff3b30;--yel:#ffcc00;--bar:#f2f2f7cc}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--cell:#1c1c1e;--ink:#fff;--sec:#ebebf599;--sep:#54545899;--fill:#7676803d;--seg:#636366;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--yel:#ffd60a;--bar:#000000cc}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em}
+button,input{font:inherit;color:inherit}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.nav{position:sticky;top:0;z-index:10;padding:env(safe-area-inset-top) 0 0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:border-color .2s;border-bottom:.5px solid transparent}
+.nav{position:sticky;top:0;z-index:1000;padding-top:env(safe-area-inset-top);background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid transparent;transition:border-color .2s}
 .nav.sc{border-color:var(--sep)}
-.nav .mini{height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;opacity:0;transition:opacity .2s}
+.nav .mini{height:44px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;opacity:0;transition:opacity .2s}
 .nav.sc .mini{opacity:1}
+.nav .mini img{width:22px;height:22px;border-radius:5px}
 .wrap{max-width:680px;margin:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 32px)}
-h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0 0 12px;line-height:1.2}
+.hd{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.hd img{width:44px;height:44px;border-radius:10px;box-shadow:0 2px 8px #05a16540}
+h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
+.tag{font-size:15px;color:var(--sec);margin:0 0 14px}
 
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:10px;position:relative}
-.seg button{all:unset;box-sizing:border-box;text-align:center;font-size:13px;font-weight:500;padding:7px 2px;border-radius:7px;cursor:pointer;position:relative;z-index:1;white-space:nowrap}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 6px 0 10px;margin-bottom:10px}
+.search svg{flex:none;width:16px;height:16px;color:var(--sec)}
+.search input{flex:1;border:0;background:none;outline:none;font-size:17px;padding:9px 0;-webkit-appearance:none}
+.search input::placeholder{color:var(--sec)}
+.search button{all:unset;box-sizing:border-box;color:var(--blue);font-size:15px;font-weight:600;padding:8px 6px;cursor:pointer}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:10px}
+.seg button{all:unset;box-sizing:border-box;text-align:center;font-size:13px;font-weight:500;padding:7px 2px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a}
-.seg button:focus-visible{outline:2px solid var(--blue)}
-.lbl{font-size:13px;color:var(--sec);text-transform:uppercase;margin:18px 16px 6px;letter-spacing:0}
+.seg button:focus-visible,.btn:focus-visible,.star:focus-visible{outline:2px solid var(--blue)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-.btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;background:var(--blue);color:#fff;font-weight:600;font-size:17px;padding:14px;border-radius:12px;margin-top:6px;cursor:pointer}
+.btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--blue);color:#fff;font-weight:600;font-size:17px;padding:14px;border-radius:12px;cursor:pointer}
 .btn:active{opacity:.7}.btn[disabled]{opacity:.5}
-.btn:focus-visible{outline:3px solid #007aff66}
+.btn svg{width:18px;height:18px}
 
-.st{font-size:13px;color:var(--sec);margin:8px 16px 0;min-height:18px}
-.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
-.sum div{background:var(--cell);border-radius:12px;padding:12px 14px}
+.group{background:var(--cell);border-radius:12px;overflow:hidden;margin-top:14px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;min-height:48px;position:relative}
+.opt+.opt::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--sep)}
+.opt small{display:block;font-size:13px;color:var(--sec)}
+.sw{position:relative;flex:none;width:51px;height:31px}
+.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:16px;background:var(--fill);transition:background .2s}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px #00000026,0 3px 1px #0000000f;transition:transform .2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span::after{transform:translateX(20px)}
+.sw input:focus-visible+span{outline:2px solid var(--blue)}
+.step{display:flex;align-items:center;gap:10px;flex:none}
+.step b{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.step span{display:flex;background:var(--fill);border-radius:8px}
+.step button{all:unset;box-sizing:border-box;width:46px;height:32px;text-align:center;font-size:20px;line-height:32px;cursor:pointer}
+.step button+button{border-left:.5px solid var(--sep)}
+.step button:active{background:var(--fill)}
+
+.st{font-size:13px;color:var(--sec);margin:10px 16px 0;min-height:18px}
+.lbl{font-size:13px;color:var(--sec);text-transform:uppercase;margin:20px 16px 6px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.sum>div{background:var(--cell);border-radius:12px;padding:12px 14px}
 .sum small{display:block;font-size:13px;color:var(--sec)}
 .sum b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .sum .g b{color:var(--green)}
+.sum .wide{grid-column:1/3;font-size:15px}
+.sum .wide b{font-size:15px;color:var(--green)}
 
 .list{background:var(--cell);border-radius:12px;overflow:hidden}
-.it{display:flex;gap:12px;align-items:center;padding:10px 12px 10px 12px;text-decoration:none;color:inherit;position:relative}
-.it:active{background:var(--fill)}
+.it{display:flex;align-items:center;position:relative}
 .it+.it::before{content:"";position:absolute;top:0;left:88px;right:0;border-top:.5px solid var(--sep)}
+.lk{flex:1;display:flex;gap:12px;align-items:center;padding:10px 0 10px 12px;text-decoration:none;color:inherit;overflow:hidden}
+.lk:active{background:var(--fill)}
 .map{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;position:relative;background:#e5e3df}
 .map img{position:absolute;width:256px;height:256px;max-width:none}
 .map i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 1px 4px #0006}
-.it.best .map i{background:var(--green)}
+.best .map i{background:var(--green)}
 .tx{flex:1;overflow:hidden}
 .tx .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .a{font-size:15px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tx .m{font-size:13px;color:var(--sec);margin-top:2px}
+.tx .m{font-size:13px;color:var(--sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op{color:var(--green);font-weight:600}.cl{color:var(--red);font-weight:600}
 .pill{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:600;border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:1px}
 .pr{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 .pr b{display:block;font-size:19px;font-weight:600}
 .best .pr b{color:var(--green)}
-.pr small{font-size:12px;color:var(--sec)}
-.chev{flex:none;width:8px;height:14px;opacity:.3}
-.foot{font-size:12px;color:var(--sec);text-align:center;margin:18px 16px 0;line-height:1.5}
-.foot a{color:var(--sec)}
+.pr small{display:block;font-size:12px;color:var(--sec);white-space:nowrap}
+.pr small.sv{color:var(--green);font-weight:600}
+.star{all:unset;box-sizing:border-box;flex:none;width:44px;height:64px;display:grid;place-items:center;cursor:pointer;color:var(--sec)}
+.star svg{width:22px;height:22px}
+.star[aria-pressed=true]{color:var(--yel)}
+.star[aria-pressed=true] svg{fill:currentColor}
 .empty{background:var(--cell);border-radius:12px;padding:28px 18px;text-align:center;color:var(--sec);font-size:15px}
 .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+
+#mapv{height:62vh;min-height:360px;border-radius:12px;overflow:hidden;background:var(--cell)}
+.pm{background:none;border:0}
+.pm span{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#000;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:9px;box-shadow:0 2px 6px #0000004d;white-space:nowrap}
+.pm span::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.pm.b span{background:#34c759;color:#fff}.pm.b span::after{border-top-color:#34c759}
+.pm.c span{opacity:.55}
+.me{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 0 0 6px #007aff33}
+.leaflet-popup-content{font:15px/1.35 -apple-system,system-ui,sans-serif;margin:12px 14px}
+.leaflet-popup-content b{font-size:16px}
+.leaflet-popup-content .pp{font-size:22px;font-weight:700;margin:4px 0}
+.leaflet-popup-content a.go{display:inline-block;margin-top:6px;background:#007aff;color:#fff;text-decoration:none;font-weight:600;padding:7px 12px;border-radius:8px}
+.foot{font-size:12px;color:var(--sec);text-align:center;margin:18px 16px 0;line-height:1.5}
+.foot a{color:var(--sec)}
 </style>
 </head>
 <body>
-<div class="nav" id="nav"><div class="mini">Gasolineras</div></div>
+<div class="nav" id="nav"><div class="mini"><img src="logo.svg" alt="">Gasofa</div></div>
 <div class="wrap">
-  <h1>Gasolineras</h1>
+  <div class="hd"><img src="logo.svg" alt="Logo de Gasofa"><h1>Gasofa</h1></div>
+  <p class="tag">Gasolina barata cerca de ti</p>
 
-  <div class="seg" id="fuel" role="group" aria-label="Combustible">
-    <button data-v="0">95</button><button data-v="1">98</button><button data-v="2">Diésel</button><button data-v="3">Diésel+</button><button data-v="4">GLP</button>
+  <form class="search" id="sf" role="search">
+    <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input id="q" type="search" enterkeyhint="search" placeholder="Ciudad o código postal" autocomplete="off" aria-label="Buscar ciudad o código postal">
+    <button type="submit" id="qb">Buscar</button>
+  </form>
+  <button class="btn" id="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>Cerca de mí</button>
+
+  <div class="group">
+    <div class="opt"><div>Solo abiertas ahora<small>Según el horario publicado</small></div><label class="sw"><input type="checkbox" id="open" aria-label="Solo abiertas ahora"><span></span></label></div>
+    <div class="opt"><div>Litros a repostar<small>Para calcular cuánto ahorras</small></div><div class="step"><b id="lt">50 L</b><span><button id="lm" aria-label="Menos litros">−</button><button id="lp" aria-label="Más litros">+</button></span></div></div>
   </div>
-  <div class="row2">
-    <div class="seg" id="rad" role="group" aria-label="Radio">
-      <button data-v="3">3 km</button><button data-v="10">10</button><button data-v="25">25</button>
+
+  <div style="margin-top:14px">
+    <div class="seg" id="fuel" role="group" aria-label="Combustible">
+      <button data-v="0">95</button><button data-v="1">98</button><button data-v="2">Diésel</button><button data-v="3">Diésel+</button><button data-v="4">GLP</button>
     </div>
-    <div class="seg" id="ord" role="group" aria-label="Ordenar">
-      <button data-v="p">Precio</button><button data-v="d">Distancia</button>
+    <div class="row2">
+      <div class="seg" id="rad" role="group" aria-label="Radio"><button data-v="3">3 km</button><button data-v="10">10</button><button data-v="25">25</button></div>
+      <div class="seg" id="ord" role="group" aria-label="Ordenar"><button data-v="p">Precio</button><button data-v="d">Distancia</button></div>
     </div>
   </div>
-  <button class="btn" id="go">Buscar cerca de mí</button>
   <div class="st" id="st"></div>
 
+  <div id="favs"></div>
   <div id="sum"></div>
-  <div class="lbl" id="lh" hidden>Gasolineras</div>
-  <div id="list"><div class="empty"><b>Encuentra gasolina barata</b>Pulsa «Buscar cerca de mí» y permite el acceso a tu ubicación.</div></div>
+  <div id="vw" hidden>
+    <div class="lbl" id="lh"></div>
+    <div class="seg" id="view" role="group" aria-label="Vista" style="margin-bottom:12px"><button data-v="l">Lista</button><button data-v="m">Mapa</button></div>
+  </div>
+  <div id="list"><div class="empty"><b>Encuentra gasolina barata</b>Pulsa «Cerca de mí» o busca una ciudad o código postal.</div></div>
+  <div id="mapv" hidden></div>
 
-  <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Mapas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+  <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Mapas y búsqueda © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
 </div>
 
-<svg width="0" height="0" style="position:absolute"><symbol id="ch" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sv" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol></svg>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
 const PROV=[[1,42.85,-2.67],[2,38.99,-1.86],[3,38.35,-0.48],[4,36.84,-2.46],[5,40.66,-4.70],[6,38.88,-6.97],[7,39.57,2.65],[8,41.39,2.17],[9,42.34,-3.70],[10,39.47,-6.37],[11,36.53,-6.29],[12,39.99,-0.05],[13,38.99,-3.93],[14,37.88,-4.78],[15,43.36,-8.41],[16,40.07,-2.14],[17,41.98,2.82],[18,37.18,-3.60],[19,40.63,-3.17],[20,43.32,-1.98],[21,37.26,-6.95],[22,42.14,-0.41],[23,37.77,-3.79],[24,42.60,-5.57],[25,41.62,0.62],[26,42.47,-2.45],[27,43.01,-7.56],[28,40.42,-3.70],[29,36.72,-4.42],[30,37.99,-1.13],[31,42.81,-1.64],[32,42.34,-7.86],[33,43.36,-5.85],[34,42.01,-4.53],[35,28.12,-15.43],[36,42.43,-8.64],[37,40.97,-5.66],[38,28.46,-16.25],[39,43.46,-3.81],[40,40.95,-4.12],[41,37.39,-5.98],[42,41.76,-2.47],[43,41.12,1.25],[44,40.34,-1.11],[45,39.86,-4.02],[46,39.47,-0.38],[47,41.65,-4.72],[48,43.26,-2.93],[49,41.50,-5.75],[50,41.65,-0.89],[51,35.89,-5.32],[52,35.29,-2.94]];
+const FUELN=['Gasolina 95','Gasolina 98','Diésel','Diésel+','GLP'];
 const $=id=>document.getElementById(id);
-const st=$('st'),list=$('list'),sum=$('sum'),lh=$('lh');
+const st=$('st'),list=$('list'),sum=$('sum'),favsEl=$('favs'),vw=$('vw'),mapv=$('mapv');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const title=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/(])\S/g,m=>m.toUpperCase());
-const eur=v=>v.toFixed(3).replace('.',',');
-let stations=[],me=null,cache={},fecha='';
-const state={fuel:'0',rad:'10',ord:'p'};
-try{Object.assign(state,JSON.parse(localStorage.getItem('gas-prefs2')||'{}'))}catch(e){}
+const eur=(v,d=3)=>v.toFixed(d).replace('.',',');
+const keyOf=s=>s.lat+','+s.lon;
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-// Controles segmentados estilo iOS
-for(const k of ['fuel','rad','ord']){
+let stations=[],me=null,place='',cache={},fecha='';
+const state=Object.assign({fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50},LS.get('gasofa-prefs',{}));
+let favs=LS.get('gasofa-favs',[]); // [{k,p,n}]
+const save=()=>LS.set('gasofa-prefs',state);
+
+/* ---------- Horario: ¿abierta ahora? ---------- */
+const DI='LMXJVSD';
+function openNow(h,now=new Date()){
+  if(!h)return null;
+  const d=(now.getDay()+6)%7,prev=(d+6)%7,mins=now.getHours()*60+now.getMinutes();
+  let parsed=false,open=false;
+  for(const seg of h.toUpperCase().split(';')){
+    const m=seg.match(/^\s*([LMXJVSD\s,\-]+):\s*(.+)$/);if(!m)return null;
+    const days=new Set();
+    for(const part of m[1].split(',')){
+      const p=part.trim();if(!p)continue;
+      const [a,b]=p.split('-').map(x=>DI.indexOf(x.trim()));
+      if(a<0||(b!==undefined&&b<0))return null;
+      if(b===undefined)days.add(a);else for(let i=a;;i=(i+1)%7){days.add(i);if(i===b)break}
+    }
+    let ranges=[];
+    if(/24\s*H/.test(m[2]))ranges=[[0,1440]];
+    else for(const t of m[2].matchAll(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/g))ranges.push([+t[1]*60+ +t[2],+t[3]*60+ +t[4]]);
+    if(!ranges.length)return null;
+    parsed=true;
+    for(const [s,e] of ranges){
+      if(days.has(d)&&(e>s?mins>=s&&mins<e:mins>=s))open=true;
+      if(days.has(prev)&&e<s&&mins<e)open=true;
+    }
+  }
+  return parsed?open:null;
+}
+
+/* ---------- Controles ---------- */
+for(const k of ['fuel','rad','ord','view']){
   const g=$(k);
   const sync=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===state[k]));
   if(!g.querySelector(`[data-v="${state[k]}"]`))state[k]=g.querySelector('button').dataset.v;
   sync();
-  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[k]=b.dataset.v;sync();try{localStorage.setItem('gas-prefs2',JSON.stringify(state))}catch(_){};render()});
+  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[k]=b.dataset.v;sync();save();render()});
 }
-
-// Barra superior que aparece al hacer scroll, como en iOS
+$('open').checked=!!state.open;
+$('open').addEventListener('change',e=>{state.open=e.target.checked;save();render()});
+const lt=$('lt');const setLt=v=>{state.lt=Math.max(5,Math.min(150,v));lt.textContent=state.lt+' L';save();render()};
+lt.textContent=state.lt+' L';
+$('lm').addEventListener('click',()=>setLt(state.lt-5));
+$('lp').addEventListener('click',()=>setLt(state.lt+5));
 const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>40),{passive:true});
 
-// Minimapa OpenStreetMap centrado en la gasolinera
-const Z=16;
-function mapHTML(lat,lon){
-  const n=2**Z,px=(lon+180)/360*n*256,ly=lat*Math.PI/180,py=(1-Math.log(Math.tan(ly)+1/Math.cos(ly))/Math.PI)/2*n*256;
-  const L=px-32,T=py-32;let h='';
-  for(let tx=Math.floor(L/256);tx<=Math.floor((L+64)/256);tx++)for(let ty=Math.floor(T/256);ty<=Math.floor((T+64)/256);ty++){
-    h+=`<img loading="lazy" decoding="async" alt="" onerror="this.remove()" src="https://tile.openstreetmap.org/${Z}/${tx}/${ty}.png" style="left:${Math.round(tx*256-L)}px;top:${Math.round(ty*256-T)}px">`;
-  }
-  return h+'<i></i>';
-}
-
+/* ---------- Datos ---------- */
 async function loadProv(id){
   if(cache[id])return cache[id];
   const r=await fetch('data/'+String(id).padStart(2,'0')+'.json',{cache:'no-cache'});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json();if(j.fecha)fecha=j.fecha;
-  return cache[id]=(j.e||[]).map(e=>({n:title(e[0]),a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],pr:e.slice(6,11)}));
+  return cache[id]=(j.e||[]).map(e=>({n:title(e[0])||'Gasolinera',a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],pr:e.slice(6,11),pv:id}));
+}
+async function setPlace(lat,lon,label){
+  me={lat,lon};place=label;
+  st.textContent='Cargando precios…';
+  const near=PROV.map(p=>[p[0],km(lat,lon,p[1],p[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(p=>p[0]);
+  const res=await Promise.allSettled(near.map(loadProv));
+  const seen=new Set();
+  stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(s=>{const k=keyOf(s);if(seen.has(k))return false;seen.add(k);return true});
+  if(!stations.length)throw new Error('No se pudieron cargar los precios. Inténtalo de nuevo.');
+  stations.forEach(s=>s.d=km(lat,lon,s.lat,s.lon));
+  render();
 }
 function pos(){return new Promise((ok,ko)=>{
   if(!navigator.geolocation)return ko(new Error('Este navegador no permite obtener la ubicación.'));
-  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ko(new Error(e.code===1?'Sin permiso de ubicación. Actívalo en Ajustes › Privacidad › Localización › Safari.':'No se pudo obtener tu ubicación.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ko(new Error(e.code===1?'Sin permiso de ubicación. Actívalo en Ajustes › Privacidad › Localización › Safari, o busca una ciudad.':'No se pudo obtener tu ubicación. Prueba a buscar una ciudad.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 })}
-async function search(){
-  const go=$('go');go.disabled=true;go.textContent='Buscando…';
-  try{
-    st.textContent='Obteniendo tu ubicación…';
-    const c=await pos();me={lat:c.latitude,lon:c.longitude};
-    const near=PROV.map(p=>[p[0],km(me.lat,me.lon,p[1],p[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(p=>p[0]);
-    st.textContent='Cargando precios…';
-    const res=await Promise.allSettled(near.map(loadProv));
-    const seen=new Set();
-    stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(s=>{const k=s.lat+','+s.lon;if(seen.has(k))return false;seen.add(k);return true});
-    if(!stations.length)throw new Error('No se pudieron cargar los precios. Inténtalo de nuevo.');
-    stations.forEach(s=>s.d=km(me.lat,me.lon,s.lat,s.lon));
-    render();
-  }catch(e){st.textContent=e.message}
-  go.disabled=false;go.textContent='Actualizar';
+async function busy(btn,txt,fn){
+  const old=btn.innerHTML;btn.disabled=true;btn.textContent=txt;
+  try{await fn()}catch(e){st.textContent=e.message}
+  btn.disabled=false;btn.innerHTML=old;
+}
+$('go').addEventListener('click',e=>busy(e.currentTarget,'Localizando…',async()=>{
+  st.textContent='Obteniendo tu ubicación…';
+  const c=await pos();$('q').value='';
+  await setPlace(c.latitude,c.longitude,'tu ubicación');
+}));
+$('sf').addEventListener('submit',e=>{
+  e.preventDefault();const q=$('q').value.trim();if(!q)return;$('q').blur();
+  busy($('qb'),'…',async()=>{
+    st.textContent='Buscando «'+q+'»…';
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=es&limit=1&accept-language=es&q='+encodeURIComponent(q));
+    if(!r.ok)throw new Error('La búsqueda no está disponible ahora mismo.');
+    const j=await r.json();
+    if(!j.length)throw new Error('No encuentro «'+q+'». Prueba con otro nombre o un código postal.');
+    await setPlace(+j[0].lat,+j[0].lon,j[0].name||String(j[0].display_name).split(',')[0]);
+  });
+});
+
+/* ---------- Favoritas ---------- */
+const isFav=k=>favs.some(f=>f.k===k);
+const byKey=new Map();
+function toggleFav(s){
+  const k=keyOf(s);
+  favs=isFav(k)?favs.filter(f=>f.k!==k):[...favs,{k,p:s.pv,n:s.n}];
+  LS.set('gasofa-favs',favs);render();
+  if(lmap)lmap.closePopup();
+}
+async function loadFavs(){
+  const ids=[...new Set(favs.map(f=>f.p))];
+  await Promise.allSettled(ids.map(loadProv));
+  renderFavs();
+}
+function favStations(){
+  const by=new Map(Object.values(cache).flat().map(s=>[keyOf(s),s]));
+  return favs.map(f=>by.get(f.k)).filter(Boolean).map(s=>({...s,d:me?km(me.lat,me.lon,s.lat,s.lon):null}));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fav]');if(!b)return;
+  e.preventDefault();const s=byKey.get(b.dataset.fav);if(s)toggleFav(s);
+});
+
+/* ---------- Pintar ---------- */
+const Z=16;
+function thumb(lat,lon){
+  const n=2**Z,px=(lon+180)/360*n*256,ly=lat*Math.PI/180,py=(1-Math.log(Math.tan(ly)+1/Math.cos(ly))/Math.PI)/2*n*256;
+  const L=px-32,T=py-32;let h='';
+  for(let tx=Math.floor(L/256);tx<=Math.floor((L+64)/256);tx++)for(let ty=Math.floor(T/256);ty<=Math.floor((T+64)/256);ty++)
+    h+=`<img loading="lazy" decoding="async" alt="" onerror="this.remove()" src="https://tile.openstreetmap.org/${Z}/${tx}/${ty}.png" style="left:${Math.round(tx*256-L)}px;top:${Math.round(ty*256-T)}px">`;
+  return h+'<i></i>';
+}
+const dist=d=>d==null?'':d<1?Math.round(d*1000)+' m':eur(d,1)+' km';
+const appleMaps=s=>'https://maps.apple.com/?daddr='+s.lat+','+s.lon+'&q='+encodeURIComponent(s.n);
+const openTxt=o=>o===true?'<span class="op">Abierta</span>':o===false?'<span class="cl">Cerrada</span>':'';
+function row(s,min,avg){
+  const k=keyOf(s);byKey.set(k,s);
+  const best=min!=null&&s.p===min,o=openNow(s.h),fav=isFav(k);
+  let sv='<small>€/L</small>';
+  if(avg!=null){const dl=(avg-s.p)*state.lt;sv=dl>=0.005?'<small class="sv">−'+eur(dl,2)+' €</small>':dl<=-0.005?'<small>+'+eur(-dl,2)+' €</small>':'<small>= media</small>'}
+  const meta=(best?'<span class="pill">Más barata</span>':'')+[dist(s.d),openTxt(o)||esc(s.h)].filter(Boolean).join(' · ');
+  return '<div class="it'+(best?' best':'')+'"><a class="lk" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">'+
+    '<div class="map">'+thumb(s.lat,s.lon)+'</div>'+
+    '<div class="tx"><div class="n">'+esc(s.n)+'</div><div class="a">'+esc(s.a)+', '+esc(s.l)+'</div><div class="m">'+meta+'</div></div>'+
+    '<div class="pr"><b>'+(s.p?eur(s.p):'—')+'</b>'+sv+'</div></a>'+
+    '<button class="star" data-fav="'+esc(k)+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Quitar de favoritas':'Añadir a favoritas')+'"><svg fill="none"><use href="#sv"/></svg></button></div>';
+}
+function renderFavs(){
+  const f=+state.fuel;
+  const fs=favStations().map(s=>({...s,p:s.pr[f]}));
+  favsEl.innerHTML=fs.length?'<div class="lbl">Favoritas · '+FUELN[f]+'</div><div class="list">'+fs.map(s=>row(s,null,null)).join('')+'</div>':'';
 }
 function render(){
+  renderFavs();
   if(!me)return;
   const f=+state.fuel,r=+state.rad;
-  const rows=stations.filter(s=>s.d<=r&&s.pr[f]).map(s=>({...s,p:s.pr[f]}));
-  st.textContent=fecha?'Precios del '+fecha.slice(0,16):'';
-  if(!rows.length){sum.innerHTML='';lh.hidden=true;list.innerHTML='<div class="empty"><b>Sin resultados</b>No hay gasolineras con este combustible a menos de '+r+' km. Prueba con un radio mayor.</div>';return}
+  let rows=stations.filter(s=>s.d<=r&&s.pr[f]).map(s=>({...s,p:s.pr[f]}));
+  const nAll=rows.length;
+  if(state.open)rows=rows.filter(s=>openNow(s.h)!==false);
+  st.textContent=(place?'Cerca de '+place:'')+(fecha?' · precios del '+fecha.slice(0,16):'');
+  if(!rows.length){
+    sum.innerHTML='';vw.hidden=true;mapv.hidden=true;list.hidden=false;
+    list.innerHTML='<div class="empty"><b>Sin resultados</b>'+(nAll&&state.open?'Todas las gasolineras de la zona están cerradas ahora. Desactiva «Solo abiertas ahora».':'No hay gasolineras con '+FUELN[f]+' a menos de '+r+' km. Prueba con un radio mayor.')+'</div>';
+    return;
+  }
   const min=Math.min(...rows.map(s=>s.p)),avg=rows.reduce((t,s)=>t+s.p,0)/rows.length;
   rows.sort(state.ord==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
-  sum.innerHTML='<div class="sum"><div class="g"><small>Más barata</small><b>'+eur(min)+' €</b></div><div><small>Media ('+rows.length+')</small><b>'+eur(avg)+' €</b></div></div>';
-  lh.hidden=false;lh.textContent=rows.length+' gasolineras a menos de '+r+' km';
-  list.innerHTML='<div class="list">'+rows.slice(0,60).map(s=>{
-    const best=s.p===min,dist=s.d<1?Math.round(s.d*1000)+' m':s.d.toFixed(1).replace('.',',')+' km';
-    const url='https://maps.apple.com/?daddr='+s.lat+','+s.lon+'&q='+encodeURIComponent(s.n||'Gasolinera');
-    return '<a class="it'+(best?' best':'')+'" href="'+esc(url)+'" target="_blank" rel="noopener">'+
-      '<div class="map">'+mapHTML(s.lat,s.lon)+'</div>'+
-      '<div class="tx"><div class="n">'+esc(s.n||'Gasolinera')+'</div><div class="a">'+esc(s.a)+', '+esc(s.l)+'</div>'+
-      '<div class="m">'+(best?'<span class="pill">Más barata</span>':'')+dist+(s.h?' · '+esc(s.h):'')+'</div></div>'+
-      '<div class="pr"><b>'+eur(s.p)+'</b><small>€/L</small></div>'+
-      '<svg class="chev"><use href="#ch"/></svg></a>';
-  }).join('')+'</div>';
+  sum.innerHTML='<div class="sum"><div class="g"><small>Más barata</small><b>'+eur(min)+' €</b></div><div><small>Media ('+rows.length+')</small><b>'+eur(avg)+' €</b></div>'+
+    '<div class="wide">'+state.lt+' L en la más barata: <strong>'+eur(min*state.lt,2)+' €</strong> · ahorras <b>'+eur((avg-min)*state.lt,2)+' €</b> frente a la media</div></div>';
+  vw.hidden=false;$('lh').textContent=rows.length+' gasolineras a menos de '+r+' km'+(state.open?' · abiertas':'');
+  if(state.view==='m'){list.hidden=true;mapv.hidden=false;drawMap(rows,min)}
+  else{mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="list">'+rows.slice(0,60).map(s=>row(s,min,avg)).join('')+'</div>'}
 }
-$('go').addEventListener('click',search);
+
+/* ---------- Mapa ---------- */
+let lmap=null,layer=null;
+function drawMap(rows,min){
+  if(!window.L){mapv.innerHTML='<div class="empty"><b>Mapa no disponible</b>Comprueba tu conexión.</div>';return}
+  if(!lmap){
+    lmap=L.map(mapv,{zoomControl:false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmap);
+    layer=L.layerGroup().addTo(lmap);
+  }
+  layer.clearLayers();
+  L.marker([me.lat,me.lon],{icon:L.divIcon({className:'me',iconSize:null}),interactive:false,zIndexOffset:-1000}).addTo(layer);
+  for(const s of rows.slice(0,300)){
+    const k=keyOf(s);byKey.set(k,s);
+    const o=openNow(s.h),best=s.p===min;
+    const ic=L.divIcon({className:'pm'+(best?' b':'')+(o===false?' c':''),html:'<span>'+eur(s.p)+'</span>',iconSize:null});
+    L.marker([s.lat,s.lon],{icon:ic,zIndexOffset:best?1000:0}).addTo(layer)
+      .bindPopup(()=>'<b>'+esc(s.n)+'</b><br>'+esc(s.a)+', '+esc(s.l)+'<div class="pp">'+eur(s.p)+' €/L</div>'+dist(s.d)+(o!=null?' · '+(o?'Abierta':'Cerrada'):'')+
+        '<br><a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">Cómo llegar</a> <a class="go" href="#" data-fav="'+esc(k)+'" style="background:#8e8e93">'+(isFav(k)?'★ Quitar':'☆ Favorita')+'</a>');
+  }
+  setTimeout(()=>{lmap.invalidateSize();lmap.setView([me.lat,me.lon],{3:13,10:11,25:10}[state.rad]||11)},0);
+}
+
+loadFavs();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
