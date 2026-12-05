@@ -30,7 +30,7 @@ jobs:
       - name: Foto diaria y rellenar huecos con el histórico
         env:
           MAX_BACKFILL: ${{ github.event.inputs.max_backfill || '60' }}
-        run: python3 .github/scripts/gasolineras_historico.py recoger
+        run: python3 -u .github/scripts/gasolineras_historico.py recoger
 
       - name: Traer los precios más recientes
         run: |
@@ -41,7 +41,7 @@ jobs:
           git pull --rebase origin "${GITHUB_REF_NAME}"
 
       - name: Calcular el mejor día
-        run: python3 .github/scripts/gasolineras_historico.py calcular
+        run: python3 -u .github/scripts/gasolineras_historico.py calcular
 
       - name: Guardar cambios
         run: |
