@@ -44,6 +44,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .seg button{all:unset;box-sizing:border-box;text-align:center;font-size:13px;font-weight:500;padding:7px 2px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a}
 .seg button:focus-visible,.btn:focus-visible,.star:focus-visible{outline:2px solid var(--blue)}
+.seg.sm{margin:0;flex:none;width:150px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
 .btn{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--blue);color:#fff;font-weight:600;font-size:17px;padding:14px;border-radius:12px;cursor:pointer}
@@ -76,7 +77,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .sum b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
 .sum .g b{color:var(--green)}
 .sum .wide{grid-column:1/3;font-size:15px}
-.sum .wide b{font-size:15px;color:var(--green)}
+.sum .wide b{font-size:15px;color:var(--green);white-space:nowrap}
 
 .list{background:var(--cell);border-radius:12px;overflow:hidden}
 .it{display:flex;align-items:center;position:relative}
@@ -136,7 +137,8 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 
   <div class="group">
     <div class="opt"><div>Solo abiertas ahora<small>Según el horario publicado</small></div><label class="sw"><input type="checkbox" id="open" aria-label="Solo abiertas ahora"><span></span></label></div>
-    <div class="opt"><div>Litros a repostar<small>Para calcular cuánto ahorras</small></div><div class="step"><b id="lt">50 L</b><span><button id="lm" aria-label="Menos litros">−</button><button id="lp" aria-label="Más litros">+</button></span></div></div>
+    <div class="opt"><div>Repostar por<small id="mh">Para calcular cuánto ahorras</small></div><div class="seg sm" id="mode" role="group" aria-label="Repostar por"><button data-v="l">Litros</button><button data-v="e">Euros</button></div></div>
+    <div class="opt"><div id="ah">Litros a repostar</div><div class="step"><b id="lt">50 L</b><span><button id="lm" aria-label="Menos">−</button><button id="lp" aria-label="Más">+</button></span></div></div>
   </div>
 
   <div style="margin-top:14px">
@@ -179,7 +181,7 @@ const keyOf=s=>s.lat+','+s.lon;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let stations=[],me=null,place='',cache={},fecha='';
-const state=Object.assign({fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50},LS.get('gasofa-prefs',{}));
+const state=Object.assign({fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50,mode:'l',eu:20},LS.get('gasofa-prefs',{}));
 let favs=LS.get('gasofa-favs',[]); // [{k,p,n}]
 const save=()=>LS.set('gasofa-prefs',state);
 
@@ -212,7 +214,7 @@ function openNow(h,now=new Date()){
 }
 
 /* ---------- Controles ---------- */
-for(const k of ['fuel','rad','ord','view']){
+for(const k of ['fuel','rad','ord','view','mode']){
   const g=$(k);
   const sync=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===state[k]));
   if(!g.querySelector(`[data-v="${state[k]}"]`))state[k]=g.querySelector('button').dataset.v;
@@ -221,10 +223,21 @@ for(const k of ['fuel','rad','ord','view']){
 }
 $('open').checked=!!state.open;
 $('open').addEventListener('change',e=>{state.open=e.target.checked;save();render()});
-const lt=$('lt');const setLt=v=>{state.lt=Math.max(5,Math.min(150,v));lt.textContent=state.lt+' L';save();render()};
-lt.textContent=state.lt+' L';
-$('lm').addEventListener('click',()=>setLt(state.lt-5));
-$('lp').addEventListener('click',()=>setLt(state.lt+5));
+const lt=$('lt');
+function amtUI(){
+  const e=state.mode==='e';
+  lt.textContent=e?state.eu+' €':state.lt+' L';
+  $('ah').textContent=e?'Euros a repostar':'Litros a repostar';
+  $('mh').textContent=e?'Te dice cuántos litros te dan':'Para calcular cuánto ahorras';
+}
+const step=dir=>{
+  if(state.mode==='e')state.eu=Math.max(5,Math.min(300,state.eu+dir*5));
+  else state.lt=Math.max(5,Math.min(150,state.lt+dir*5));
+  save();render();
+};
+amtUI();
+$('lm').addEventListener('click',()=>step(-1));
+$('lp').addEventListener('click',()=>step(1));
 const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>40),{passive:true});
 
 /* ---------- Datos ---------- */
@@ -311,7 +324,8 @@ function row(s,min,avg){
   const k=keyOf(s);byKey.set(k,s);
   const best=min!=null&&s.p===min,o=openNow(s.h),fav=isFav(k);
   let sv='<small>€/L</small>';
-  if(avg!=null){const dl=(avg-s.p)*state.lt;sv=dl>=0.005?'<small class="sv">−'+eur(dl,2)+' €</small>':dl<=-0.005?'<small>+'+eur(-dl,2)+' €</small>':'<small>= media</small>'}
+  if(state.mode==='e'&&s.p){const L=state.eu/s.p;sv='<small'+(best?' class="sv"':'')+'>'+eur(L,1)+' L</small>'}
+  else if(avg!=null){const dl=(avg-s.p)*state.lt;sv=dl>=0.005?'<small class="sv">−'+eur(dl,2)+' €</small>':dl<=-0.005?'<small>+'+eur(-dl,2)+' €</small>':'<small>= media</small>'}
   const meta=(best?'<span class="pill">Más barata</span>':'')+[dist(s.d),openTxt(o)||esc(s.h)].filter(Boolean).join(' · ');
   return '<div class="it'+(best?' best':'')+'"><a class="lk" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">'+
     '<div class="map">'+thumb(s.lat,s.lon)+'</div>'+
@@ -325,7 +339,7 @@ function renderFavs(){
   favsEl.innerHTML=fs.length?'<div class="lbl">Favoritas · '+FUELN[f]+'</div><div class="list">'+fs.map(s=>row(s,null,null)).join('')+'</div>':'';
 }
 function render(){
-  renderFavs();
+  amtUI();renderFavs();
   if(!me)return;
   const f=+state.fuel,r=+state.rad;
   let rows=stations.filter(s=>s.d<=r&&s.pr[f]).map(s=>({...s,p:s.pr[f]}));
@@ -340,7 +354,9 @@ function render(){
   const min=Math.min(...rows.map(s=>s.p)),avg=rows.reduce((t,s)=>t+s.p,0)/rows.length;
   rows.sort(state.ord==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
   sum.innerHTML='<div class="sum"><div class="g"><small>Más barata</small><b>'+eur(min)+' €</b></div><div><small>Media ('+rows.length+')</small><b>'+eur(avg)+' €</b></div>'+
-    '<div class="wide">'+state.lt+' L en la más barata: <strong>'+eur(min*state.lt,2)+' €</strong> · ahorras <b>'+eur((avg-min)*state.lt,2)+' €</b> frente a la media</div></div>';
+    (state.mode==='e'
+      ?'<div class="wide">Con '+state.eu+' € en la más barata te dan <strong>'+eur(state.eu/min,2)+' L</strong> · <b>'+eur(state.eu/min-state.eu/avg,2)+' L más</b> que en la media</div></div>'
+      :'<div class="wide">'+state.lt+' L en la más barata: <strong>'+eur(min*state.lt,2)+' €</strong> · ahorras <b>'+eur((avg-min)*state.lt,2)+' €</b> frente a la media</div></div>');
   vw.hidden=false;$('lh').textContent=rows.length+' gasolineras a menos de '+r+' km'+(state.open?' · abiertas':'');
   if(state.view==='m'){list.hidden=true;mapv.hidden=false;drawMap(rows,min)}
   else{mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="list">'+rows.slice(0,60).map(s=>row(s,min,avg)).join('')+'</div>'}
@@ -362,7 +378,7 @@ function drawMap(rows,min){
     const o=openNow(s.h),best=s.p===min;
     const ic=L.divIcon({className:'pm'+(best?' b':'')+(o===false?' c':''),html:'<span>'+eur(s.p)+'</span>',iconSize:null});
     L.marker([s.lat,s.lon],{icon:ic,zIndexOffset:best?1000:0}).addTo(layer)
-      .bindPopup(()=>'<b>'+esc(s.n)+'</b><br>'+esc(s.a)+', '+esc(s.l)+'<div class="pp">'+eur(s.p)+' €/L</div>'+dist(s.d)+(o!=null?' · '+(o?'Abierta':'Cerrada'):'')+
+      .bindPopup(()=>'<b>'+esc(s.n)+'</b><br>'+esc(s.a)+', '+esc(s.l)+'<div class="pp">'+eur(s.p)+' €/L</div>'+(state.mode==='e'?state.eu+' € = '+eur(state.eu/s.p,2)+' L<br>':'')+dist(s.d)+(o!=null?' · '+(o?'Abierta':'Cerrada'):'')+
         '<br><a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">Cómo llegar</a> <a class="go" href="#" data-fav="'+esc(k)+'" style="background:#8e8e93">'+(isFav(k)?'★ Quitar':'☆ Favorita')+'</a>');
   }
   setTimeout(()=>{lmap.invalidateSize();lmap.setView([me.lat,me.lon],{3:13,10:11,25:10}[state.rad]||11)},0);
