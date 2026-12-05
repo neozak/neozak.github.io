@@ -26,27 +26,23 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json, os, time, urllib.request
-          URLS = [
-              "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/",
-              "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/",
+          BASES = [
+              "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/",
+              "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/",
           ]
           H = {"Accept": "application/json", "Accept-Language": "es-ES,es;q=0.9",
                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
-          data = None
-          for i in range(3):
-              for URL in URLS:
-                  try:
-                      with urllib.request.urlopen(urllib.request.Request(URL, headers=H), timeout=90) as r:
-                          data = json.loads(r.read().decode("utf-8-sig"))
-                      print("Descargado de", URL)
-                      break
-                  except Exception as e:
-                      print("Fallo", URL, "->", repr(e))
-              if data:
-                  break
-              time.sleep(15)
-          if not data or not data.get("ListaEESSPrecio"):
-              raise SystemExit("No se pudieron descargar los precios")
+
+          def get(pid):
+              for intento in range(3):
+                  for base in BASES:
+                      try:
+                          with urllib.request.urlopen(urllib.request.Request(base + pid, headers=H), timeout=60) as r:
+                              return json.loads(r.read().decode("utf-8-sig"))
+                      except Exception as e:
+                          print("Fallo", pid, base.split("/")[2], repr(e))
+                  time.sleep(5 * (intento + 1))
+              return None
 
           def n(s):
               try:
@@ -57,25 +53,33 @@ jobs:
 
           F = ["Precio Gasolina 95 E5", "Precio Gasolina 98 E5", "Precio Gasoleo A",
                "Precio Gasoleo Premium", "Precio Gases licuados del petróleo"]
-          prov = {}
-          for e in data["ListaEESSPrecio"]:
-              lon = n(e.get("Longitud (WGS84)"))
-              lat = n(e.get("Latitud"))
-              if lat is None or lon is None:
-                  continue
-              row = [e.get("Rótulo", ""), e.get("Dirección", ""), e.get("Localidad") or e.get("Municipio", ""),
-                     e.get("Horario", ""), round(lat, 5), round(lon, 5)] + [n(e.get(f)) for f in F]
-              prov.setdefault(str(e.get("IDProvincia", "00")).zfill(2), []).append(row)
-
           out = "gasolineras/data"
           os.makedirs(out, exist_ok=True)
-          fecha = data.get("Fecha", "")
-          for pid, rows in prov.items():
+          total, ok, fecha = 0, 0, ""
+          for i in range(1, 53):
+              pid = str(i).zfill(2)
+              d = get(pid)
+              if not d or not d.get("ListaEESSPrecio"):
+                  print("Sin datos para", pid, "- se mantiene el fichero anterior")
+                  continue
+              fecha = d.get("Fecha", fecha)
+              rows = []
+              for e in d["ListaEESSPrecio"]:
+                  lat, lon = n(e.get("Latitud")), n(e.get("Longitud (WGS84)"))
+                  if lat is None or lon is None:
+                      continue
+                  rows.append([e.get("Rótulo", ""), e.get("Dirección", ""), e.get("Localidad") or e.get("Municipio", ""),
+                               e.get("Horario", ""), round(lat, 5), round(lon, 5)] + [n(e.get(f)) for f in F])
               with open(f"{out}/{pid}.json", "w", encoding="utf-8") as f:
-                  json.dump({"fecha": fecha, "e": rows}, f, ensure_ascii=False, separators=(",", ":"))
+                  json.dump({"fecha": d.get("Fecha", ""), "e": rows}, f, ensure_ascii=False, separators=(",", ":"))
+              total += len(rows); ok += 1
+              print(pid, len(rows))
+              time.sleep(0.5)
+          if ok == 0:
+              raise SystemExit("No se pudieron descargar los precios")
           with open(f"{out}/meta.json", "w", encoding="utf-8") as f:
-              json.dump({"fecha": fecha, "total": sum(len(r) for r in prov.values())}, f)
-          print("OK", fecha, sum(len(r) for r in prov.values()), "gasolineras")
+              json.dump({"fecha": fecha, "provincias": ok, "total": total}, f)
+          print("OK", fecha, ok, "provincias,", total, "gasolineras")
           EOF
 
       - name: Guardar cambios
