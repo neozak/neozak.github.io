@@ -324,7 +324,10 @@ function row(s,min,avg){
   const k=keyOf(s);byKey.set(k,s);
   const best=min!=null&&s.p===min,o=openNow(s.h),fav=isFav(k);
   let sv='<small>€/L</small>';
-  if(state.mode==='e'&&s.p){const L=state.eu/s.p;sv='<small'+(best?' class="sv"':'')+'>'+eur(L,1)+' L</small>'}
+  if(state.mode==='e'&&s.p){
+    const L=state.eu/s.p;sv='<small>'+eur(L,1)+' L</small>';
+    if(avg!=null){const ah=state.eu*(avg-s.p)/s.p;sv+=ah>=0.005?'<small class="sv">ahorras '+eur(ah,2)+' €</small>':ah<=-0.005?'<small>pierdes '+eur(-ah,2)+' €</small>':'<small>= media</small>'}
+  }
   else if(avg!=null){const dl=(avg-s.p)*state.lt;sv=dl>=0.005?'<small class="sv">−'+eur(dl,2)+' €</small>':dl<=-0.005?'<small>+'+eur(-dl,2)+' €</small>':'<small>= media</small>'}
   const meta=(best?'<span class="pill">Más barata</span>':'')+[dist(s.d),openTxt(o)||esc(s.h)].filter(Boolean).join(' · ');
   return '<div class="it'+(best?' best':'')+'"><a class="lk" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">'+
@@ -355,10 +358,10 @@ function render(){
   rows.sort(state.ord==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
   sum.innerHTML='<div class="sum"><div class="g"><small>Más barata</small><b>'+eur(min)+' €</b></div><div><small>Media ('+rows.length+')</small><b>'+eur(avg)+' €</b></div>'+
     (state.mode==='e'
-      ?'<div class="wide">Con '+state.eu+' € en la más barata te dan <strong>'+eur(state.eu/min,2)+' L</strong> · <b>'+eur(state.eu/min-state.eu/avg,2)+' L más</b> que en la media</div></div>'
+      ?'<div class="wide">Con '+state.eu+' € en la más barata te dan <strong>'+eur(state.eu/min,2)+' L</strong>. En una gasolinera de precio medio esos litros te costarían '+eur(state.eu/min*avg,2)+' €: <b>ahorras '+eur(state.eu*(avg-min)/min,2)+' €</b></div></div>'
       :'<div class="wide">'+state.lt+' L en la más barata: <strong>'+eur(min*state.lt,2)+' €</strong> · ahorras <b>'+eur((avg-min)*state.lt,2)+' €</b> frente a la media</div></div>');
   vw.hidden=false;$('lh').textContent=rows.length+' gasolineras a menos de '+r+' km'+(state.open?' · abiertas':'');
-  if(state.view==='m'){list.hidden=true;mapv.hidden=false;drawMap(rows,min)}
+  if(state.view==='m'){list.hidden=true;mapv.hidden=false;rows.forEach(s=>s.avg=avg);drawMap(rows,min)}
   else{mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="list">'+rows.slice(0,60).map(s=>row(s,min,avg)).join('')+'</div>'}
 }
 
@@ -378,7 +381,7 @@ function drawMap(rows,min){
     const o=openNow(s.h),best=s.p===min;
     const ic=L.divIcon({className:'pm'+(best?' b':'')+(o===false?' c':''),html:'<span>'+eur(s.p)+'</span>',iconSize:null});
     L.marker([s.lat,s.lon],{icon:ic,zIndexOffset:best?1000:0}).addTo(layer)
-      .bindPopup(()=>'<b>'+esc(s.n)+'</b><br>'+esc(s.a)+', '+esc(s.l)+'<div class="pp">'+eur(s.p)+' €/L</div>'+(state.mode==='e'?state.eu+' € = '+eur(state.eu/s.p,2)+' L<br>':'')+dist(s.d)+(o!=null?' · '+(o?'Abierta':'Cerrada'):'')+
+      .bindPopup(()=>'<b>'+esc(s.n)+'</b><br>'+esc(s.a)+', '+esc(s.l)+'<div class="pp">'+eur(s.p)+' €/L</div>'+(state.mode==='e'?state.eu+' € = '+eur(state.eu/s.p,2)+' L'+(s.avg!=null?' · ahorras '+eur(Math.max(0,state.eu*(s.avg-s.p)/s.p),2)+' €':'')+'<br>':'')+dist(s.d)+(o!=null?' · '+(o?'Abierta':'Cerrada'):'')+
         '<br><a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">Cómo llegar</a> <a class="go" href="#" data-fav="'+esc(k)+'" style="background:#8e8e93">'+(isFav(k)?'★ Quitar':'☆ Favorita')+'</a>');
   }
   setTimeout(()=>{lmap.invalidateSize();lmap.setView([me.lat,me.lon],{3:13,10:11,25:10}[state.rad]||11)},0);
