@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pisos Maresme y Badalona</title>
+<title>Pisos · De Blanes a Barcelona</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pisos">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <meta name="description" content="Pisos en venta y alquiler en Blanes, Lloret de Mar, Palafolls, Mataró y Badalona, actualizados cada mañana.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,6 +213,50 @@ footer a{color:var(--link);text-decoration:none}
   *{transition-property:opacity,background-color,border-color,color!important}
 }
 
+/* App style (como Gasofa) */
+.wrap{gap:28px}
+header.app{align-items:stretch;text-align:left;gap:12px;padding-top:12px}
+.hd{display:flex;align-items:center;gap:12px}
+.hd img{width:48px;height:48px;border-radius:11px;box-shadow:0 2px 10px #f2600c40;flex:none}
+.hd h1{font-size:34px;line-height:1.15;letter-spacing:.01em}
+.hd .sub{font-size:15px;color:var(--muted);margin-top:2px}
+header.app .updated{max-width:none;font-size:14px}
+.search{display:flex;align-items:center;gap:6px;background:var(--hair);border-radius:10px;padding:0 6px 0 10px}
+.search svg{flex:none;width:16px;height:16px;color:var(--muted)}
+.search input{flex:1;min-width:0;border:0;background:none;outline:none;font:400 17px var(--body);color:var(--ink);padding:10px 0;-webkit-appearance:none}
+.search input::placeholder{color:var(--muted)}
+.search button{border:0;background:none;color:var(--link);font:600 15px var(--body);padding:8px 6px;cursor:pointer}
+.qinfo{font-size:13px;color:var(--muted);margin:-4px 4px 0;min-height:0}
+.qinfo:empty{display:none}
+header.app .stats{max-width:none;margin-top:4px;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+header.app .stat{background:var(--surface);border-radius:14px;padding:12px 10px;align-items:flex-start}
+header.app .stat b{font-size:28px}
+header.app .stat span{font-size:13px}
+@media (max-width:520px){header.app .stats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}}
+header.app .search-now{flex-direction:row;align-items:center;max-width:none;gap:12px;background:var(--surface);border-radius:14px;padding:12px 14px}
+header.app .search-now .btn{flex:none;padding:9px 16px;font-size:15px}
+header.app .search-now .note{text-align:left}
+.gnav b{display:flex;align-items:center;gap:8px}
+.gnav b img{width:24px;height:24px;border-radius:6px}
+.vseg{display:grid;grid-template-columns:1fr 1fr;background:var(--hair);border-radius:10px;padding:2px}
+.vseg button{border:0;background:transparent;color:var(--ink);font:500 14px var(--body);padding:7px 10px;border-radius:8px;cursor:pointer}
+.vseg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+#pmap{position:relative;z-index:0;isolation:isolate;height:64vh;min-height:380px;border-radius:24px;overflow:hidden;background:var(--surface)}
+.mapnote{font-size:13px;color:var(--muted);margin:-4px 4px 0}
+.tm{background:none;border:0}
+.tm span{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#1d1d1f;font:600 12px/1.15 -apple-system,system-ui,sans-serif;padding:6px 9px;border-radius:10px;box-shadow:0 2px 8px #0000004d;white-space:nowrap;text-align:center}
+.tm span small{display:block;font-weight:500;color:#6e6e73;font-size:11px}
+.tm span::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.tm.on span{background:#f2600c;color:#fff}.tm.on span small{color:#ffe3cf}.tm.on span::after{border-top-color:#f2600c}
+.leaflet-popup-content{font:14px/1.35 -apple-system,system-ui,sans-serif;margin:12px 14px;min-width:220px}
+.pp-h{font-size:16px;font-weight:700;margin-bottom:6px}
+.pp-l{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:.5px solid #d2d2d7;text-decoration:none;color:#1d1d1f}
+.pp-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-l b{flex:none;font-variant-numeric:tabular-nums}
+.pp-go{display:block;margin-top:8px;text-align:center;background:#0071e3;color:#fff!important;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:9px;border:0;width:100%;font-size:14px;cursor:pointer}
+.lock .logo{background:none!important;width:76px!important;height:76px!important;border-radius:17px!important}
+.lock .logo img{width:76px;height:76px;border-radius:17px;box-shadow:0 4px 14px #f2600c40}
+
 /* Lock screen */
 .lock{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg)}
 .lock form{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;color:var(--ink)}
@@ -221,11 +274,12 @@ footer a{color:var(--link);text-decoration:none}
 .lock label.rec{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted)}
 .lock .err{color:var(--bad);font-size:14px;min-height:1.3em}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
 <div class="lock" id="lock">
   <form id="lock-form" autocomplete="on">
-    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></div>
+    <div class="logo"><img src="logo.svg" alt="Logo de Pisos"></div>
     <h2>Pisos.</h2>
     <p>Introduce la contraseña para ver los pisos de hoy.</p>
     <input type="text" name="username" value="pisos" autocomplete="username" hidden>
@@ -239,22 +293,27 @@ footer a{color:var(--link);text-decoration:none}
 </div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<nav class="gnav" aria-label="Pisos"><div class="gnav-in"><b>Pisos</b><div class="gnav-r"><span class="gnav-towns">De Blanes a Barcelona</span><button class="favnav" id="favnav" type="button" aria-pressed="false" aria-label="Ver mis favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="num" id="favnav-n">0</span></button></div></div></nav>
+<nav class="gnav" aria-label="Pisos"><div class="gnav-in"><b><img src="logo.svg" alt="">Pisos</b><div class="gnav-r"><span class="gnav-towns">De Blanes a Barcelona</span><button class="favnav" id="favnav" type="button" aria-pressed="false" aria-label="Ver mis favoritos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span class="num" id="favnav-n">0</span></button></div></div></nav>
 
 <div class="wrap">
-  <header>
-    <span class="kicker">Nuevo cada mañana</span>
-    <h1>Tu próximo piso.<em>Venta y alquiler de Blanes a Barcelona: Blanes, Lloret, el Maresme, Badalona y Barcelona y alrededores.</em></h1>
+  <header class="app">
+    <div class="hd"><img src="logo.svg" alt="Logo de Pisos"><div><h1>Pisos</h1><div class="sub">De Blanes a Barcelona · nuevos cada mañana</div></div></div>
+    <form class="search" id="qf" role="search">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" type="search" enterkeyhint="search" inputmode="search" placeholder="CP, municipio o barrio" autocomplete="off" aria-label="Buscar por código postal, municipio o barrio">
+      <button type="submit">Buscar</button>
+    </form>
+    <p class="qinfo" id="qinfo" aria-live="polite"></p>
     <p class="updated" id="updated">Cargando la última búsqueda…</p>
-    <div class="search-now">
-      <a class="btn main" id="search-now" href="https://claude.ai/" target="_blank" rel="noopener">Buscar ahora</a>
-      <span class="note">Abre Claude y escribe «busca ahora» en el hilo de la web de pisos. En unos minutos la web se actualiza.</span>
-    </div>
     <div class="stats" id="stats" aria-label="Resumen">
       <div class="stat"><b class="num" id="s-nuevos">—</b><span>nuevos hoy</span></div>
       <div class="stat"><b class="num" id="s-venta">—</b><span>en venta</span></div>
       <div class="stat"><b class="num" id="s-alquiler">—</b><span>en alquiler</span></div>
-      <div class="stat"><b class="num" id="s-bajadas">—</b><span>han bajado de precio</span></div>
+      <div class="stat"><b class="num" id="s-bajadas">—</b><span>bajadas de precio</span></div>
+    </div>
+    <div class="search-now">
+      <a class="btn main" id="search-now" href="https://claude.ai/" target="_blank" rel="noopener">Buscar ahora</a>
+      <span class="note">Abre Claude y escribe «busca ahora» en el hilo de la web de pisos. En unos minutos la web se actualiza.</span>
     </div>
   </header>
 
@@ -294,7 +353,10 @@ footer a{color:var(--link);text-decoration:none}
     </div>
 
     <div class="sec-head"><h2 id="feed-title">Pisos en venta</h2><span class="count num" id="count"></span></div>
+    <div class="vseg" id="view" role="group" aria-label="Vista"><button type="button" data-v="l">Lista</button><button type="button" data-v="m">Mapa</button></div>
     <div class="feed" id="feed"><div class="empty"><b>Cargando pisos…</b></div></div>
+    <div id="pmap" hidden></div>
+    <p class="mapnote" id="mapnote" hidden></p>
     <ul class="nothing" id="nothing" hidden></ul>
   </section>
 
@@ -494,7 +556,10 @@ function baseMatch(l){
     && (!S.fav || l.marca === 'fav')
     && (!S.hide || l.marca !== 'descartado');
 }
-const areaMatch = l => (!S.region || regionOfTown(l.municipio) === S.region) && (!S.town || l.municipio === S.town);
+const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let Q = '';
+const qMatch = l => !Q || norm([l.municipio, l.zona, l.titulo, l.extras].join(' ')).includes(Q);
+const areaMatch = l => (!S.region || regionOfTown(l.municipio) === S.region) && (!S.town || l.municipio === S.town) && qMatch(l);
 function visible(){
   const list = LISTINGS.filter(l => baseMatch(l) && areaMatch(l));
   const by = {
@@ -632,7 +697,7 @@ document.addEventListener('click', async e => {
   renderData();
 });
 
-function renderData(){ renderStats(); renderTop(); renderFeed(); if(dbState === 'ok') firstPaint = false; }
+function renderData(){ renderStats(); renderTop(); renderFeed(); renderView(); if(dbState === 'ok') firstPaint = false; }
 
 // Data is embedded in the page; favourites and dismissals live only in this browser
 let MARKS = {};
@@ -778,6 +843,7 @@ function renderFilters(){
 function refresh(){ save(); renderFilters(); renderData(); renderCards(); }
 function resetFilters(){
   Object.assign(S, {region:'', town:'', tipo:'', rooms:0, m2:0, sort:'best', fav:false});
+  Q = ''; $('q').value = ''; $('qinfo').textContent = '';
   S.price[S.mode] = 0;
   refresh();
 }
@@ -819,6 +885,119 @@ for(const id of ['c-price','c-m2','c-zone']) $(id).addEventListener('input', ren
 function renderFilterCount(){ const n = activeFilters(); $('filter-count').hidden = !n; $('filter-count').textContent = n; }
 
 if(S.mode === 'alquiler') $('c-price').value = 950;
+
+/* ---------- Buscador por código postal, municipio o barrio ---------- */
+const CP = [
+  [17300,17300,'Blanes'],[17310,17310,'Lloret de Mar'],[8389,8389,'Palafolls'],[8301,8304,'Mataró'],
+  [8340,8340,'Vilassar de Mar'],[8330,8330,'Premià de Mar'],[8320,8320,'El Masnou'],[8390,8390,'Montgat'],
+  [8911,8918,'Badalona'],[8930,8930,'Sant Adrià de Besòs'],[8921,8924,'Santa Coloma de Gramenet'],
+  [8001,8042,'Barcelona'],[8901,8908,"L'Hospitalet de Llobregat"],[8940,8940,'Cornellà de Llobregat'],[8820,8820,'El Prat de Llobregat'],
+];
+const townForCP = cp => { const n = +cp; const r = CP.find(([a, b]) => n >= a && n <= b); return r ? r[2] : null; };
+function setQuery(raw, submit){
+  const v = raw.trim(), info = $('qinfo');
+  if(/^\d{5}$/.test(v)){
+    const t = townForCP(v);
+    if(t){ S.region = regionOfTown(t); S.town = t; Q = ''; info.textContent = `Código postal ${v}: ${t}`; }
+    else { Q = ''; info.textContent = `El código postal ${v} está fuera de la zona de búsqueda (de Blanes a Barcelona).`; }
+    refresh(); return;
+  }
+  if(/^\d{1,4}$/.test(v)){ info.textContent = submit ? 'Escribe los 5 números del código postal.' : ''; return; }
+  Q = norm(v);
+  if(Q){
+    const town = TOWNS.find(t => norm(t.town) === Q || norm(t.short) === Q);
+    if(town && submit){ S.region = town.region; S.town = town.town; Q = ''; info.textContent = `Municipio: ${town.town}`; }
+    else info.textContent = `Buscando «${v}» en municipio, barrio y descripción`;
+  } else info.textContent = '';
+  refresh();
+}
+$('q').addEventListener('input', e => setQuery(e.target.value, false));
+$('qf').addEventListener('submit', e => { e.preventDefault(); $('q').blur(); setQuery($('q').value, true); });
+
+/* ---------- Vista mapa ---------- */
+const COORDS = {
+  'Blanes':[41.6741,2.7903],'Lloret de Mar':[41.6993,2.8454],'Palafolls':[41.6693,2.7514],'Mataró':[41.5381,2.4445],
+  'Vilassar de Mar':[41.5047,2.3924],'Premià de Mar':[41.4917,2.3622],'El Masnou':[41.4797,2.3186],'Montgat':[41.4683,2.2800],
+  'Badalona':[41.4500,2.2474],'Sant Adrià de Besòs':[41.4306,2.2186],'Santa Coloma de Gramenet':[41.4515,2.2080],
+  'Barcelona':[41.3874,2.1686],"L'Hospitalet de Llobregat":[41.3597,2.0997],'Cornellà de Llobregat':[41.3550,2.0700],'El Prat de Llobregat':[41.3268,2.0950],
+  'Tossa de Mar':[41.7197,2.9322],'Tordera':[41.7006,2.7186],'Malgrat de Mar':[41.6460,2.7410],'Santa Susanna':[41.6363,2.7110],'Pineda de Mar':[41.6270,2.6890],
+  'Calella':[41.6139,2.6553],'Sant Pol de Mar':[41.6019,2.6198],'Canet de Mar':[41.5906,2.5806],'Arenys de Mar':[41.5815,2.5497],"Caldes d'Estrac":[41.5714,2.5285],
+  'Sant Vicenç de Montalt':[41.5770,2.5100],'Sant Andreu de Llavaneres':[41.5711,2.4836],'Argentona':[41.5536,2.4019],'Cabrera de Mar':[41.5275,2.3944],
+  'Vilassar de Dalt':[41.5167,2.3583],'Premià de Dalt':[41.5050,2.3497],'Teià':[41.4983,2.3222],'Alella':[41.4947,2.2953],'Tiana':[41.4823,2.2687],
+  'Sant Boi de Llobregat':[41.3433,2.0369],'Esplugues de Llobregat':[41.3767,2.0880],'Sant Joan Despí':[41.3675,2.0577],'Viladecans':[41.3140,2.0140],'Castelldefels':[41.2800,1.9767],
+};
+// Municipios que no están en la lista: se busca su posición una vez y se guarda en este navegador
+let GEO = {};
+try{ GEO = JSON.parse(localStorage.getItem('pisos-geo')) || {}; }catch(e){}
+const geoPending = new Set();
+async function geocodeTown(town){
+  if(geoPending.has(town) || town in GEO) return;
+  geoPending.add(town);
+  try{
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=es&limit=1&accept-language=es&q=' + encodeURIComponent(town + ', Catalunya'));
+    const j = r.ok ? await r.json() : [];
+    GEO[town] = j.length ? [+j[0].lat, +j[0].lon] : null;
+    try{ localStorage.setItem('pisos-geo', JSON.stringify(GEO)); }catch(_){}
+    if(VIEW === 'm') drawPisosMap();
+  }catch(e){} finally{ geoPending.delete(town); }
+}
+const coordOf = town => COORDS[town] || GEO[town] || null;
+let VIEW = 'l';
+try{ VIEW = localStorage.getItem('pisos-vista') === 'm' ? 'm' : 'l'; }catch(e){}
+let pmap = null, players = null;
+const short$ = (p, rent) => !p ? '—' : rent ? fmt(p) + ' €/mes' : (p >= 1e6 ? fmt(p / 1e6, 2) + ' M€' : fmt(Math.round(p / 1000)) + 'k €');
+function renderView(){
+  for(const b of $('view').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === VIEW);
+  const map = VIEW === 'm' && dbState === 'ok';
+  $('feed').hidden = map; $('pmap').hidden = !map; $('mapnote').hidden = !map;
+  if(map) drawPisosMap();
+}
+$('view').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  VIEW = b.dataset.v; try{ localStorage.setItem('pisos-vista', VIEW); }catch(_){}
+  renderView();
+});
+function drawPisosMap(){
+  const el = $('pmap');
+  if(!window.L){ el.innerHTML = '<div class="empty"><b>Mapa no disponible</b><span>Comprueba tu conexión.</span></div>'; return; }
+  if(!pmap){
+    pmap = L.map(el, {zoomControl: false, scrollWheelZoom: false});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(pmap);
+    players = L.layerGroup().addTo(pmap);
+  }
+  players.clearLayers();
+  const list = visible(), rent = S.mode === 'alquiler', by = new Map();
+  for(const l of list){ if(!by.has(l.municipio)) by.set(l.municipio, []); by.get(l.municipio).push(l); }
+  const pts = []; let sinMapa = 0;
+  for(const [town, ls] of by){
+    const c = coordOf(town); if(!c){ sinMapa += ls.length; if(!(town in GEO)) geocodeTown(town); continue; }
+    pts.push(c);
+    const sorted = ls.slice().sort((a, b) => (a.precio || 1e12) - (b.precio || 1e12));
+    const min = sorted[0].precio, on = S.town === town;
+    const ic = L.divIcon({className: 'tm' + (on ? ' on' : ''), iconSize: null,
+      html: `<span>${esc(TOWN_BY[town] ? TOWN_BY[town].short : town)} · ${ls.length}<small>desde ${short$(min, rent)}</small></span>`});
+    L.marker(c, {icon: ic, zIndexOffset: ls.length}).addTo(players).bindPopup(() =>
+      `<div class="pp-h">${esc(town)} · ${ls.length} ${ls.length === 1 ? 'piso' : 'pisos'}</div>` +
+      sorted.slice(0, 5).map(l => `<a class="pp-l" href="${esc(safeUrl(l.url)) || '#'}" target="_blank" rel="noopener"><span>${esc(l.titulo || 'Vivienda')}${l.zona ? ' · ' + esc(l.zona) : ''}</span><b>${l.precio ? fmt(l.precio) + ' €' : '—'}</b></a>`).join('') +
+      `<button class="pp-go" type="button" data-maptown="${esc(town)}">Ver ${ls.length === 1 ? 'el piso' : 'los ' + ls.length} en la lista</button>`);
+  }
+  $('mapnote').textContent = 'Los anuncios no traen la dirección exacta: el mapa agrupa los pisos por municipio.' + (sinMapa ? ` ${sinMapa} ${sinMapa === 1 ? 'piso de otro municipio no aparece' : 'pisos de otros municipios no aparecen'} en el mapa.` : '');
+  setTimeout(() => {
+    pmap.invalidateSize();
+    if(pts.length > 1) pmap.fitBounds(pts, {padding: [50, 50], maxZoom: 13});
+    else if(pts.length) pmap.setView(pts[0], 13);
+    else pmap.setView([41.52, 2.45], 9);
+  }, 0);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-maptown]'); if(!b) return;
+  const t = b.dataset.maptown; S.town = t; S.region = regionOfTown(t);
+  VIEW = 'l'; try{ localStorage.setItem('pisos-vista', 'l'); }catch(_){}
+  if(pmap) pmap.closePopup();
+  refresh();
+  $('feed-title').scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+});
+
 renderAll();
 </script>
 
