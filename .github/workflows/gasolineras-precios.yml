@@ -51,6 +51,12 @@ jobs:
               except ValueError:
                   return None
 
+          def c(s):
+              try:
+                  return float(str(s or "").replace(",", "."))
+              except ValueError:
+                  return None
+
           F = ["Precio Gasolina 95 E5", "Precio Gasolina 98 E5", "Precio Gasoleo A",
                "Precio Gasoleo Premium", "Precio Gases licuados del petróleo"]
           out = "gasolineras/data"
@@ -65,7 +71,7 @@ jobs:
               fecha = d.get("Fecha", fecha)
               rows = []
               for e in d["ListaEESSPrecio"]:
-                  lat, lon = n(e.get("Latitud")), n(e.get("Longitud (WGS84)"))
+                  lat, lon = c(e.get("Latitud")), c(e.get("Longitud (WGS84)"))
                   if lat is None or lon is None:
                       continue
                   rows.append([e.get("Rótulo", ""), e.get("Dirección", ""), e.get("Localidad") or e.get("Municipio", ""),
