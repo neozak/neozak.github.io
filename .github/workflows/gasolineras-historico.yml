@@ -1,0 +1,54 @@
+name: Gasolineras · histórico y mejor día
+
+on:
+  schedule:
+    - cron: "17 13 * * *"   # una vez al día, a mediodía en España
+  workflow_dispatch:
+    inputs:
+      max_backfill:
+        description: "Días como máximo a rellenar con el histórico del Ministerio"
+        default: "60"
+  push:
+    paths:
+      - ".github/workflows/gasolineras-historico.yml"
+      - ".github/scripts/gasolineras_historico.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gasolineras-historico
+  cancel-in-progress: false
+
+jobs:
+  historico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Foto diaria y rellenar huecos con el histórico
+        env:
+          MAX_BACKFILL: ${{ github.event.inputs.max_backfill || '60' }}
+        run: python3 .github/scripts/gasolineras_historico.py recoger
+
+      - name: Traer los precios más recientes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gasolineras/hist
+          git diff --cached --quiet || git commit -m "Gasolineras: histórico diario"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+
+      - name: Calcular el mejor día
+        run: python3 .github/scripts/gasolineras_historico.py calcular
+
+      - name: Guardar cambios
+        run: |
+          git add gasolineras/data/dia
+          git diff --cached --quiet || git commit -m "Gasolineras: mejor día para repostar"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 15
+          done
+          exit 1

@@ -75,7 +75,7 @@ jobs:
                   if lat is None or lon is None:
                       continue
                   rows.append([e.get("Rótulo", ""), e.get("Dirección", ""), e.get("Localidad") or e.get("Municipio", ""),
-                               e.get("Horario", ""), round(lat, 5), round(lon, 5)] + [n(e.get(f)) for f in F])
+                               e.get("Horario", ""), round(lat, 5), round(lon, 5)] + [n(e.get(f)) for f in F] + [e.get("IDEESS")])
               with open(f"{out}/{pid}.json", "w", encoding="utf-8") as f:
                   json.dump({"fecha": d.get("Fecha", ""), "e": rows}, f, ensure_ascii=False, separators=(",", ":"))
               total += len(rows); ok += 1
