@@ -3,138 +3,185 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e">
-<title>Gasolineras cerca</title>
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gasolineras">
+<title>Gasolineras</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--bg:#f4f6f5;--card:#fff;--ink:#14201b;--mute:#5d6b65;--brand:#0b3d2e;--acc:#ffc629;--good:#0a8a52;--line:#e2e7e4}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#16211c;--ink:#e9efec;--mute:#9aa9a2;--line:#24332c;--good:#3ccf8a}}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;position:sticky;top:0;z-index:5}
-h1{margin:0 0 10px;font-size:20px;display:flex;align-items:center;gap:8px}
-h1 span{background:var(--acc);color:#14201b;border-radius:6px;padding:0 6px;font-size:13px}
-.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#fuel{grid-column:1/3}
-select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 10px;width:100%}
-select{background:#ffffff1f;color:#fff}
-select option{color:#000}
-#go{margin-top:8px;background:var(--acc);color:#14201b;font-weight:700}
-main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:720px;margin:auto}
-#st{color:var(--mute);font-size:14px;margin:4px 4px 10px}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
-.c.best{border:2px solid var(--good)}
-.n{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.a{color:var(--mute);font-size:14px;grid-column:1}
-.p{grid-row:1/3;grid-column:2;text-align:right;font-size:24px;font-weight:800;white-space:nowrap}
-.p small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
-.best .p{color:var(--good)}
-.m{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:14px;color:var(--mute);gap:8px}
-.m a{color:var(--brand);background:var(--acc);text-decoration:none;font-weight:700;border-radius:8px;padding:8px 12px;white-space:nowrap}
-.tag{background:var(--good);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
-footer{color:var(--mute);font-size:12px;text-align:center;margin-top:16px}
+:root{--bg:#f2f2f7;--cell:#fff;--ink:#000;--sec:#3c3c4399;--sep:#3c3c434a;--fill:#7676801f;--seg:#fff;--blue:#007aff;--green:#34c759;--bar:#f2f2f7cc}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--cell:#1c1c1e;--ink:#fff;--sec:#ebebf599;--sep:#54545899;--fill:#7676803d;--seg:#636366;--blue:#0a84ff;--green:#30d158;--bar:#000000cc}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;letter-spacing:-.01em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.nav{position:sticky;top:0;z-index:10;padding:env(safe-area-inset-top) 0 0;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);transition:border-color .2s;border-bottom:.5px solid transparent}
+.nav.sc{border-color:var(--sep)}
+.nav .mini{height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;opacity:0;transition:opacity .2s}
+.nav.sc .mini{opacity:1}
+.wrap{max-width:680px;margin:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 32px)}
+h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0 0 12px;line-height:1.2}
+
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--fill);border-radius:9px;padding:2px;margin-bottom:10px;position:relative}
+.seg button{all:unset;box-sizing:border-box;text-align:center;font-size:13px;font-weight:500;padding:7px 2px;border-radius:7px;cursor:pointer;position:relative;z-index:1;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--seg);font-weight:600;box-shadow:0 3px 8px #0000001f,0 3px 1px #0000000a}
+.seg button:focus-visible{outline:2px solid var(--blue)}
+.lbl{font-size:13px;color:var(--sec);text-transform:uppercase;margin:18px 16px 6px;letter-spacing:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.btn{all:unset;box-sizing:border-box;display:block;width:100%;text-align:center;background:var(--blue);color:#fff;font-weight:600;font-size:17px;padding:14px;border-radius:12px;margin-top:6px;cursor:pointer}
+.btn:active{opacity:.7}.btn[disabled]{opacity:.5}
+.btn:focus-visible{outline:3px solid #007aff66}
+
+.st{font-size:13px;color:var(--sec);margin:8px 16px 0;min-height:18px}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.sum div{background:var(--cell);border-radius:12px;padding:12px 14px}
+.sum small{display:block;font-size:13px;color:var(--sec)}
+.sum b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.sum .g b{color:var(--green)}
+
+.list{background:var(--cell);border-radius:12px;overflow:hidden}
+.it{display:flex;gap:12px;align-items:center;padding:10px 12px 10px 12px;text-decoration:none;color:inherit;position:relative}
+.it:active{background:var(--fill)}
+.it+.it::before{content:"";position:absolute;top:0;left:88px;right:0;border-top:.5px solid var(--sep)}
+.map{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;position:relative;background:#e5e3df}
+.map img{position:absolute;width:256px;height:256px;max-width:none}
+.map i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--blue);border:2.5px solid #fff;box-shadow:0 1px 4px #0006}
+.it.best .map i{background:var(--green)}
+.tx{flex:1;overflow:hidden}
+.tx .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .a{font-size:15px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .m{font-size:13px;color:var(--sec);margin-top:2px}
+.pill{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:600;border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:1px}
+.pr{flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.pr b{display:block;font-size:19px;font-weight:600}
+.best .pr b{color:var(--green)}
+.pr small{font-size:12px;color:var(--sec)}
+.chev{flex:none;width:8px;height:14px;opacity:.3}
+.foot{font-size:12px;color:var(--sec);text-align:center;margin:18px 16px 0;line-height:1.5}
+.foot a{color:var(--sec)}
+.empty{background:var(--cell);border-radius:12px;padding:28px 18px;text-align:center;color:var(--sec);font-size:15px}
+.empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 </style>
 </head>
 <body>
-<header>
-  <h1>⛽ Gasolineras cerca <span>ES</span></h1>
-  <div class="ctl">
-    <select id="fuel" aria-label="Combustible">
-      <option value="Precio Gasolina 95 E5">Gasolina 95</option>
-      <option value="Precio Gasolina 98 E5">Gasolina 98</option>
-      <option value="Precio Gasoleo A">Diésel</option>
-      <option value="Precio Gasoleo Premium">Diésel+</option>
-      <option value="Precio Gases licuados del petróleo">GLP</option>
-    </select>
-    <select id="rad" aria-label="Radio">
-      <option value="3">3 km</option>
-      <option value="5">5 km</option>
-      <option value="10" selected>10 km</option>
-      <option value="25">25 km</option>
-    </select>
-    <select id="ord" aria-label="Ordenar">
-      <option value="p">Más barata</option>
-      <option value="d">Más cerca</option>
-    </select>
+<div class="nav" id="nav"><div class="mini">Gasolineras</div></div>
+<div class="wrap">
+  <h1>Gasolineras</h1>
+
+  <div class="seg" id="fuel" role="group" aria-label="Combustible">
+    <button data-v="0">95</button><button data-v="1">98</button><button data-v="2">Diésel</button><button data-v="3">Diésel+</button><button data-v="4">GLP</button>
   </div>
-  <button id="go">📍 Buscar cerca de mí</button>
-</header>
-<main>
-  <div id="st">Pulsa «Buscar» para usar tu ubicación.</div>
-  <div id="list"></div>
-  <footer>Precios oficiales del Ministerio (geoportalgasolineras.es), actualizados cada 30 min.</footer>
-</main>
+  <div class="row2">
+    <div class="seg" id="rad" role="group" aria-label="Radio">
+      <button data-v="3">3 km</button><button data-v="10">10</button><button data-v="25">25</button>
+    </div>
+    <div class="seg" id="ord" role="group" aria-label="Ordenar">
+      <button data-v="p">Precio</button><button data-v="d">Distancia</button>
+    </div>
+  </div>
+  <button class="btn" id="go">Buscar cerca de mí</button>
+  <div class="st" id="st"></div>
+
+  <div id="sum"></div>
+  <div class="lbl" id="lh" hidden>Gasolineras</div>
+  <div id="list"><div class="empty"><b>Encuentra gasolina barata</b>Pulsa «Buscar cerca de mí» y permite el acceso a tu ubicación.</div></div>
+
+  <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Mapas © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="ch" viewBox="0 0 8 14"><path d="M1 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
 <script>
 {
-// Capitales de provincia (código INE, lat, lon) para elegir qué provincias descargar
 const PROV=[[1,42.85,-2.67],[2,38.99,-1.86],[3,38.35,-0.48],[4,36.84,-2.46],[5,40.66,-4.70],[6,38.88,-6.97],[7,39.57,2.65],[8,41.39,2.17],[9,42.34,-3.70],[10,39.47,-6.37],[11,36.53,-6.29],[12,39.99,-0.05],[13,38.99,-3.93],[14,37.88,-4.78],[15,43.36,-8.41],[16,40.07,-2.14],[17,41.98,2.82],[18,37.18,-3.60],[19,40.63,-3.17],[20,43.32,-1.98],[21,37.26,-6.95],[22,42.14,-0.41],[23,37.77,-3.79],[24,42.60,-5.57],[25,41.62,0.62],[26,42.47,-2.45],[27,43.01,-7.56],[28,40.42,-3.70],[29,36.72,-4.42],[30,37.99,-1.13],[31,42.81,-1.64],[32,42.34,-7.86],[33,43.36,-5.85],[34,42.01,-4.53],[35,28.12,-15.43],[36,42.43,-8.64],[37,40.97,-5.66],[38,28.46,-16.25],[39,43.46,-3.81],[40,40.95,-4.12],[41,37.39,-5.98],[42,41.76,-2.47],[43,41.12,1.25],[44,40.34,-1.11],[45,39.86,-4.02],[46,39.47,-0.38],[47,41.65,-4.72],[48,43.26,-2.93],[49,41.50,-5.75],[50,41.65,-0.89],[51,35.89,-5.32],[52,35.29,-2.94]];
 const $=id=>document.getElementById(id);
-const st=$('st'),list=$('list'),fuel=$('fuel'),rad=$('rad'),ord=$('ord');
+const st=$('st'),list=$('list'),sum=$('sum'),lh=$('lh');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=s=>{const v=typeof s==='number'?s:parseFloat(String(s||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
-const km=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
-const title=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/])\S/g,m=>m.toUpperCase());
-let stations=[],me=null,cache={};
+const km=(a,b,c,d)=>{const r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const title=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/(])\S/g,m=>m.toUpperCase());
+const eur=v=>v.toFixed(3).replace('.',',');
+let stations=[],me=null,cache={},fecha='';
+const state={fuel:'0',rad:'10',ord:'p'};
+try{Object.assign(state,JSON.parse(localStorage.getItem('gas-prefs2')||'{}'))}catch(e){}
 
-try{const s=JSON.parse(localStorage.getItem('gas-prefs')||'{}');if(s.f)fuel.value=s.f;if(s.r)rad.value=s.r;if(s.o)ord.value=s.o}catch(e){}
-const save=()=>{try{localStorage.setItem('gas-prefs',JSON.stringify({f:fuel.value,r:rad.value,o:ord.value}))}catch(e){}};
+// Controles segmentados estilo iOS
+for(const k of ['fuel','rad','ord']){
+  const g=$(k);
+  const sync=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===state[k]));
+  if(!g.querySelector(`[data-v="${state[k]}"]`))state[k]=g.querySelector('button').dataset.v;
+  sync();
+  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[k]=b.dataset.v;sync();try{localStorage.setItem('gas-prefs2',JSON.stringify(state))}catch(_){};render()});
+}
 
-// Los precios los descarga cada 30 min una tarea de GitHub y se guardan en data/NN.json
-const FUELS=['Precio Gasolina 95 E5','Precio Gasolina 98 E5','Precio Gasoleo A','Precio Gasoleo Premium','Precio Gases licuados del petróleo'];
-let fecha='';
+// Barra superior que aparece al hacer scroll, como en iOS
+const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>40),{passive:true});
+
+// Minimapa OpenStreetMap centrado en la gasolinera
+const Z=16;
+function mapHTML(lat,lon){
+  const n=2**Z,px=(lon+180)/360*n*256,ly=lat*Math.PI/180,py=(1-Math.log(Math.tan(ly)+1/Math.cos(ly))/Math.PI)/2*n*256;
+  const L=px-32,T=py-32;let h='';
+  for(let tx=Math.floor(L/256);tx<=Math.floor((L+64)/256);tx++)for(let ty=Math.floor(T/256);ty<=Math.floor((T+64)/256);ty++){
+    h+=`<img loading="lazy" decoding="async" alt="" onerror="this.remove()" src="https://tile.openstreetmap.org/${Z}/${tx}/${ty}.png" style="left:${Math.round(tx*256-L)}px;top:${Math.round(ty*256-T)}px">`;
+  }
+  return h+'<i></i>';
+}
+
 async function loadProv(id){
   if(cache[id])return cache[id];
   const r=await fetch('data/'+String(id).padStart(2,'0')+'.json',{cache:'no-cache'});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  const j=await r.json();
-  if(j.fecha)fecha=j.fecha;
-  return cache[id]=(j.e||[]).map(e=>{
-    const raw={};FUELS.forEach((f,i)=>raw[f]=e[6+i]);
-    return {n:title(e[0]),a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],raw};
-  });
+  const j=await r.json();if(j.fecha)fecha=j.fecha;
+  return cache[id]=(j.e||[]).map(e=>({n:title(e[0]),a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],pr:e.slice(6,11)}));
 }
 function pos(){return new Promise((ok,ko)=>{
-  if(!navigator.geolocation)return ko(new Error('Tu navegador no da ubicación.'));
-  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ko(new Error(e.code===1?'Has denegado el permiso de ubicación. Actívalo en los ajustes del navegador.':'No se pudo obtener tu ubicación.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+  if(!navigator.geolocation)return ko(new Error('Este navegador no permite obtener la ubicación.'));
+  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ko(new Error(e.code===1?'Sin permiso de ubicación. Actívalo en Ajustes › Privacidad › Localización › Safari.':'No se pudo obtener tu ubicación.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 })}
 async function search(){
-  $('go').disabled=true;list.innerHTML='';
+  const go=$('go');go.disabled=true;go.textContent='Buscando…';
   try{
     st.textContent='Obteniendo tu ubicación…';
     const c=await pos();me={lat:c.latitude,lon:c.longitude};
     const near=PROV.map(p=>[p[0],km(me.lat,me.lon,p[1],p[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(p=>p[0]);
-    st.textContent='Descargando precios…';
+    st.textContent='Cargando precios…';
     const res=await Promise.allSettled(near.map(loadProv));
-    stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
-    if(!stations.length)throw new Error('No se pudieron descargar los precios. Prueba de nuevo en un momento.');
-    const seen=new Set();stations=stations.filter(s=>{const k=s.lat+','+s.lon;if(seen.has(k))return false;seen.add(k);return true});
+    const seen=new Set();
+    stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(s=>{const k=s.lat+','+s.lon;if(seen.has(k))return false;seen.add(k);return true});
+    if(!stations.length)throw new Error('No se pudieron cargar los precios. Inténtalo de nuevo.');
     stations.forEach(s=>s.d=km(me.lat,me.lon,s.lat,s.lon));
     render();
-  }catch(e){st.textContent=e.message;}
-  $('go').disabled=false;
+  }catch(e){st.textContent=e.message}
+  go.disabled=false;go.textContent='Actualizar';
 }
 function render(){
-  save();
   if(!me)return;
-  const f=fuel.value,r=+rad.value;
-  const rows=stations.filter(s=>s.d<=r).map(s=>({...s,p:num(s.raw[f])})).filter(s=>s.p);
-  if(!rows.length){st.textContent='No hay gasolineras con ese combustible a menos de '+r+' km. Prueba con un radio mayor.';list.innerHTML='';return}
+  const f=+state.fuel,r=+state.rad;
+  const rows=stations.filter(s=>s.d<=r&&s.pr[f]).map(s=>({...s,p:s.pr[f]}));
+  st.textContent=fecha?'Precios del '+fecha.slice(0,16):'';
+  if(!rows.length){sum.innerHTML='';lh.hidden=true;list.innerHTML='<div class="empty"><b>Sin resultados</b>No hay gasolineras con este combustible a menos de '+r+' km. Prueba con un radio mayor.</div>';return}
   const min=Math.min(...rows.map(s=>s.p)),avg=rows.reduce((t,s)=>t+s.p,0)/rows.length;
-  rows.sort(ord.value==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
-  st.textContent=rows.length+' gasolineras a menos de '+r+' km · media '+avg.toFixed(3)+' €/L'+(fecha?' · precios del '+fecha.slice(0,16):'');
-  list.innerHTML=rows.slice(0,80).map(s=>{
-    const best=s.p===min;
-    const nav='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon;
-    return '<div class="c'+(best?' best':'')+'"><div class="n">'+esc(s.n||'Gasolinera')+(best?'<span class="tag">Más barata</span>':'')+'</div>'+
-      '<div class="p">'+s.p.toFixed(3)+'<small>€/L</small></div>'+
-      '<div class="a">'+esc(s.a)+', '+esc(s.l)+'</div>'+
-      '<div class="m"><span>'+(s.d<1?Math.round(s.d*1000)+' m':s.d.toFixed(1)+' km')+(s.h?' · '+esc(s.h):'')+'</span><a href="'+esc(nav)+'" target="_blank" rel="noopener">Ir</a></div></div>';
-  }).join('');
+  rows.sort(state.ord==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
+  sum.innerHTML='<div class="sum"><div class="g"><small>Más barata</small><b>'+eur(min)+' €</b></div><div><small>Media ('+rows.length+')</small><b>'+eur(avg)+' €</b></div></div>';
+  lh.hidden=false;lh.textContent=rows.length+' gasolineras a menos de '+r+' km';
+  list.innerHTML='<div class="list">'+rows.slice(0,60).map(s=>{
+    const best=s.p===min,dist=s.d<1?Math.round(s.d*1000)+' m':s.d.toFixed(1).replace('.',',')+' km';
+    const url='https://maps.apple.com/?daddr='+s.lat+','+s.lon+'&q='+encodeURIComponent(s.n||'Gasolinera');
+    return '<a class="it'+(best?' best':'')+'" href="'+esc(url)+'" target="_blank" rel="noopener">'+
+      '<div class="map">'+mapHTML(s.lat,s.lon)+'</div>'+
+      '<div class="tx"><div class="n">'+esc(s.n||'Gasolinera')+'</div><div class="a">'+esc(s.a)+', '+esc(s.l)+'</div>'+
+      '<div class="m">'+(best?'<span class="pill">Más barata</span>':'')+dist+(s.h?' · '+esc(s.h):'')+'</div></div>'+
+      '<div class="pr"><b>'+eur(s.p)+'</b><small>€/L</small></div>'+
+      '<svg class="chev"><use href="#ch"/></svg></a>';
+  }).join('')+'</div>';
 }
 $('go').addEventListener('click',search);
-[fuel,rad,ord].forEach(el=>el.addEventListener('change',render));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
