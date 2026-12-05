@@ -181,7 +181,8 @@ const keyOf=s=>s.lat+','+s.lon;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let stations=[],me=null,place='',cache={},fecha='';
-const state=Object.assign({fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50,mode:'l',eu:20},LS.get('gasofa-prefs',{}));
+const state=Object.assign({fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50,mode:'e',eu:20},LS.get('gasofa-prefs',{}));
+if(!state.v2){state.mode='e';state.v2=1}
 let favs=LS.get('gasofa-favs',[]); // [{k,p,n}]
 const save=()=>LS.set('gasofa-prefs',state);
 
