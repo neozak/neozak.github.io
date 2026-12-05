@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>test</title></head>
+<body><pre id="o">probando…</pre>
+<script>
+const U='https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/17';
+const T=[
+ ['directo',U],
+ ['corsproxy.io','https://corsproxy.io/?url='+encodeURIComponent(U)],
+ ['allorigins','https://api.allorigins.win/raw?url='+encodeURIComponent(U)],
+ ['codetabs','https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(U)],
+ ['cors.lol','https://api.cors.lol/?url='+encodeURIComponent(U)],
+ ['whateverorigin','https://whateverorigin.org/get?url='+encodeURIComponent(U)],
+];
+const o=document.getElementById('o');o.textContent='';
+T.forEach(async([n,u])=>{const t=Date.now();try{const r=await fetch(u);const x=await r.text();o.textContent+=n+': HTTP '+r.status+' '+x.length+' bytes '+(Date.now()-t)+'ms '+JSON.stringify(x.slice(0,60))+'\n'}catch(e){o.textContent+=n+': ERROR '+e.message+'\n'}});
+</script></body></html>
