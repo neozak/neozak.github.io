@@ -23,6 +23,7 @@ HIST = f"{ROOT}/hist"
 DIA = f"{DATA}/dia"
 DIAS = int(os.environ.get("DIAS", "56"))                  # ventana de análisis (8 semanas)
 MAX_BACKFILL = int(os.environ.get("MAX_BACKFILL", "60"))  # días como máximo a rellenar por ejecución
+MAX_MINUTOS = float(os.environ.get("MAX_MINUTOS", "40"))  # tiempo máximo rellenando por ejecución
 MIN_MUESTRAS = 3                                          # semanas mínimas por día de la semana
 TZ = ZoneInfo("Europe/Madrid")
 
@@ -78,6 +79,9 @@ def foto_de_hoy():
     if fd != hoy():
         print("Los precios no son de hoy (", fd, "): no se guarda foto")
         return
+    if os.path.exists(ruta(fd)) or not 12 <= datetime.now(TZ).hour < 16:
+        print("Foto de hoy ya guardada o fuera de la franja de mediodía")
+        return
     precios = {}
     for fn in glob.glob(f"{DATA}/[0-9][0-9].json"):
         for r in json.load(open(fn, encoding="utf-8")).get("e", []):
@@ -119,7 +123,11 @@ def rellenar():
     faltan = [hoy() - timedelta(days=i) for i in range(1, DIAS + 4)]
     faltan = [d for d in faltan if not os.path.exists(ruta(d))][:MAX_BACKFILL]
     print("Días a rellenar:", len(faltan))
+    inicio = time.time()
     for n, d in enumerate(faltan):
+        if time.time() - inicio > MAX_MINUTOS * 60:
+            print("Tiempo agotado: el resto se rellena en la próxima ejecución")
+            return
         precios, ok = {}, 0
         for i in range(1, 53):
             lista = pedir(d, str(i).zfill(2))
