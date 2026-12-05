@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>Gasolineras cerca</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#14201b;--mute:#5d6b65;--brand:#0b3d2e;--acc:#ffc629;--good:#0a8a52;--line:#e2e7e4}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1512;--card:#16211c;--ink:#e9efec;--mute:#9aa9a2;--line:#24332c;--good:#3ccf8a}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--brand);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) 16px 14px;position:sticky;top:0;z-index:5}
+h1{margin:0 0 10px;font-size:20px;display:flex;align-items:center;gap:8px}
+h1 span{background:var(--acc);color:#14201b;border-radius:6px;padding:0 6px;font-size:13px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#fuel{grid-column:1/3}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:0;padding:0 10px;width:100%}
+select{background:#ffffff1f;color:#fff}
+select option{color:#000}
+#go{margin-top:8px;background:var(--acc);color:#14201b;font-weight:700}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 24px);max-width:720px;margin:auto}
+#st{color:var(--mute);font-size:14px;margin:4px 4px 10px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.c.best{border:2px solid var(--good)}
+.n{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.a{color:var(--mute);font-size:14px;grid-column:1}
+.p{grid-row:1/3;grid-column:2;text-align:right;font-size:24px;font-weight:800;white-space:nowrap}
+.p small{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.best .p{color:var(--good)}
+.m{grid-column:1/3;display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:14px;color:var(--mute);gap:8px}
+.m a{color:var(--brand);background:var(--acc);text-decoration:none;font-weight:700;border-radius:8px;padding:8px 12px;white-space:nowrap}
+.tag{background:var(--good);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;margin-left:6px;vertical-align:middle}
+footer{color:var(--mute);font-size:12px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛽ Gasolineras cerca <span>ES</span></h1>
+  <div class="ctl">
+    <select id="fuel" aria-label="Combustible">
+      <option value="Precio Gasolina 95 E5">Gasolina 95</option>
+      <option value="Precio Gasolina 98 E5">Gasolina 98</option>
+      <option value="Precio Gasoleo A">Diésel</option>
+      <option value="Precio Gasoleo Premium">Diésel+</option>
+      <option value="Precio Gases licuados del petróleo">GLP</option>
+    </select>
+    <select id="rad" aria-label="Radio">
+      <option value="3">3 km</option>
+      <option value="5">5 km</option>
+      <option value="10" selected>10 km</option>
+      <option value="25">25 km</option>
+    </select>
+    <select id="ord" aria-label="Ordenar">
+      <option value="p">Más barata</option>
+      <option value="d">Más cerca</option>
+    </select>
+  </div>
+  <button id="go">📍 Buscar cerca de mí</button>
+</header>
+<main>
+  <div id="st">Pulsa «Buscar» para usar tu ubicación.</div>
+  <div id="list"></div>
+  <footer>Precios oficiales del Ministerio (geoportalgasolineras.es), actualizados cada 30 min.</footer>
+</main>
+<script>
+{
+const API='https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/';
+// Capitales de provincia (código INE, lat, lon) para elegir qué provincias descargar
+const PROV=[[1,42.85,-2.67],[2,38.99,-1.86],[3,38.35,-0.48],[4,36.84,-2.46],[5,40.66,-4.70],[6,38.88,-6.97],[7,39.57,2.65],[8,41.39,2.17],[9,42.34,-3.70],[10,39.47,-6.37],[11,36.53,-6.29],[12,39.99,-0.05],[13,38.99,-3.93],[14,37.88,-4.78],[15,43.36,-8.41],[16,40.07,-2.14],[17,41.98,2.82],[18,37.18,-3.60],[19,40.63,-3.17],[20,43.32,-1.98],[21,37.26,-6.95],[22,42.14,-0.41],[23,37.77,-3.79],[24,42.60,-5.57],[25,41.62,0.62],[26,42.47,-2.45],[27,43.01,-7.56],[28,40.42,-3.70],[29,36.72,-4.42],[30,37.99,-1.13],[31,42.81,-1.64],[32,42.34,-7.86],[33,43.36,-5.85],[34,42.01,-4.53],[35,28.12,-15.43],[36,42.43,-8.64],[37,40.97,-5.66],[38,28.46,-16.25],[39,43.46,-3.81],[40,40.95,-4.12],[41,37.39,-5.98],[42,41.76,-2.47],[43,41.12,1.25],[44,40.34,-1.11],[45,39.86,-4.02],[46,39.47,-0.38],[47,41.65,-4.72],[48,43.26,-2.93],[49,41.50,-5.75],[50,41.65,-0.89],[51,35.89,-5.32],[52,35.29,-2.94]];
+const $=id=>document.getElementById(id);
+const st=$('st'),list=$('list'),fuel=$('fuel'),rad=$('rad'),ord=$('ord');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=s=>{const v=parseFloat(String(s||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
+const km=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const title=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/])\S/g,m=>m.toUpperCase());
+let stations=[],me=null,cache={};
+
+try{const s=JSON.parse(localStorage.getItem('gas-prefs')||'{}');if(s.f)fuel.value=s.f;if(s.r)rad.value=s.r;if(s.o)ord.value=s.o}catch(e){}
+const save=()=>{try{localStorage.setItem('gas-prefs',JSON.stringify({f:fuel.value,r:rad.value,o:ord.value}))}catch(e){}};
+
+async function getJSON(url){
+  try{const r=await fetch(url,{headers:{Accept:'application/json'}});if(r.ok)return await r.json()}catch(e){}
+  // Si el navegador bloquea la petición directa (CORS), se usa un proxy público
+  const r=await fetch('https://corsproxy.io/?url='+encodeURIComponent(url));
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function loadProv(id){
+  if(cache[id])return cache[id];
+  const j=await getJSON(API+String(id).padStart(2,'0'));
+  return cache[id]=(j.ListaEESSPrecio||[]).map(e=>({
+    n:title(e['Rótulo']),a:title(e['Dirección']),l:title(e['Localidad']||e['Municipio']),h:e['Horario']||'',
+    lat:num(e['Latitud']),lon:num(e['Longitud (WGS84)']),raw:e
+  })).filter(e=>e.lat&&e.lon);
+}
+function pos(){return new Promise((ok,ko)=>{
+  if(!navigator.geolocation)return ko(new Error('Tu navegador no da ubicación.'));
+  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ko(new Error(e.code===1?'Has denegado el permiso de ubicación. Actívalo en los ajustes del navegador.':'No se pudo obtener tu ubicación.')),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+})}
+async function search(){
+  $('go').disabled=true;list.innerHTML='';
+  try{
+    st.textContent='Obteniendo tu ubicación…';
+    const c=await pos();me={lat:c.latitude,lon:c.longitude};
+    const near=PROV.map(p=>[p[0],km(me.lat,me.lon,p[1],p[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(p=>p[0]);
+    st.textContent='Descargando precios…';
+    const res=await Promise.allSettled(near.map(loadProv));
+    stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value);
+    if(!stations.length)throw new Error('No se pudieron descargar los precios. Prueba de nuevo en un momento.');
+    const seen=new Set();stations=stations.filter(s=>{const k=s.lat+','+s.lon;if(seen.has(k))return false;seen.add(k);return true});
+    stations.forEach(s=>s.d=km(me.lat,me.lon,s.lat,s.lon));
+    render();
+  }catch(e){st.textContent=e.message;}
+  $('go').disabled=false;
+}
+function render(){
+  save();
+  if(!me)return;
+  const f=fuel.value,r=+rad.value;
+  const rows=stations.filter(s=>s.d<=r).map(s=>({...s,p:num(s.raw[f])})).filter(s=>s.p);
+  if(!rows.length){st.textContent='No hay gasolineras con ese combustible a menos de '+r+' km. Prueba con un radio mayor.';list.innerHTML='';return}
+  const min=Math.min(...rows.map(s=>s.p)),avg=rows.reduce((t,s)=>t+s.p,0)/rows.length;
+  rows.sort(ord.value==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
+  st.textContent=rows.length+' gasolineras a menos de '+r+' km · media '+avg.toFixed(3)+' €/L';
+  list.innerHTML=rows.slice(0,80).map(s=>{
+    const best=s.p===min;
+    const nav='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon;
+    return '<div class="c'+(best?' best':'')+'"><div class="n">'+esc(s.n||'Gasolinera')+(best?'<span class="tag">Más barata</span>':'')+'</div>'+
+      '<div class="p">'+s.p.toFixed(3)+'<small>€/L</small></div>'+
+      '<div class="a">'+esc(s.a)+', '+esc(s.l)+'</div>'+
+      '<div class="m"><span>'+(s.d<1?Math.round(s.d*1000)+' m':s.d.toFixed(1)+' km')+(s.h?' · '+esc(s.h):'')+'</span><a href="'+esc(nav)+'" target="_blank" rel="noopener">Ir</a></div></div>';
+  }).join('');
+}
+$('go').addEventListener('click',search);
+[fuel,rad,ord].forEach(el=>el.addEventListener('change',render));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
