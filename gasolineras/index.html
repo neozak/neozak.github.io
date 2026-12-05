@@ -68,13 +68,12 @@ footer{color:var(--mute);font-size:12px;text-align:center;margin-top:16px}
 </main>
 <script>
 {
-const API='https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/';
 // Capitales de provincia (código INE, lat, lon) para elegir qué provincias descargar
 const PROV=[[1,42.85,-2.67],[2,38.99,-1.86],[3,38.35,-0.48],[4,36.84,-2.46],[5,40.66,-4.70],[6,38.88,-6.97],[7,39.57,2.65],[8,41.39,2.17],[9,42.34,-3.70],[10,39.47,-6.37],[11,36.53,-6.29],[12,39.99,-0.05],[13,38.99,-3.93],[14,37.88,-4.78],[15,43.36,-8.41],[16,40.07,-2.14],[17,41.98,2.82],[18,37.18,-3.60],[19,40.63,-3.17],[20,43.32,-1.98],[21,37.26,-6.95],[22,42.14,-0.41],[23,37.77,-3.79],[24,42.60,-5.57],[25,41.62,0.62],[26,42.47,-2.45],[27,43.01,-7.56],[28,40.42,-3.70],[29,36.72,-4.42],[30,37.99,-1.13],[31,42.81,-1.64],[32,42.34,-7.86],[33,43.36,-5.85],[34,42.01,-4.53],[35,28.12,-15.43],[36,42.43,-8.64],[37,40.97,-5.66],[38,28.46,-16.25],[39,43.46,-3.81],[40,40.95,-4.12],[41,37.39,-5.98],[42,41.76,-2.47],[43,41.12,1.25],[44,40.34,-1.11],[45,39.86,-4.02],[46,39.47,-0.38],[47,41.65,-4.72],[48,43.26,-2.93],[49,41.50,-5.75],[50,41.65,-0.89],[51,35.89,-5.32],[52,35.29,-2.94]];
 const $=id=>document.getElementById(id);
 const st=$('st'),list=$('list'),fuel=$('fuel'),rad=$('rad'),ord=$('ord');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=s=>{const v=parseFloat(String(s||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
+const num=s=>{const v=typeof s==='number'?s:parseFloat(String(s||'').replace(',','.'));return isFinite(v)&&v>0?v:null};
 const km=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
 const title=s=>String(s||'').toLowerCase().replace(/(^|[\s\-\/])\S/g,m=>m.toUpperCase());
 let stations=[],me=null,cache={};
@@ -82,20 +81,19 @@ let stations=[],me=null,cache={};
 try{const s=JSON.parse(localStorage.getItem('gas-prefs')||'{}');if(s.f)fuel.value=s.f;if(s.r)rad.value=s.r;if(s.o)ord.value=s.o}catch(e){}
 const save=()=>{try{localStorage.setItem('gas-prefs',JSON.stringify({f:fuel.value,r:rad.value,o:ord.value}))}catch(e){}};
 
-async function getJSON(url){
-  try{const r=await fetch(url,{headers:{Accept:'application/json'}});if(r.ok)return await r.json()}catch(e){}
-  // Si el navegador bloquea la petición directa (CORS), se usa un proxy público
-  const r=await fetch('https://corsproxy.io/?url='+encodeURIComponent(url));
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  return r.json();
-}
+// Los precios los descarga cada 30 min una tarea de GitHub y se guardan en data/NN.json
+const FUELS=['Precio Gasolina 95 E5','Precio Gasolina 98 E5','Precio Gasoleo A','Precio Gasoleo Premium','Precio Gases licuados del petróleo'];
+let fecha='';
 async function loadProv(id){
   if(cache[id])return cache[id];
-  const j=await getJSON(API+String(id).padStart(2,'0'));
-  return cache[id]=(j.ListaEESSPrecio||[]).map(e=>({
-    n:title(e['Rótulo']),a:title(e['Dirección']),l:title(e['Localidad']||e['Municipio']),h:e['Horario']||'',
-    lat:num(e['Latitud']),lon:num(e['Longitud (WGS84)']),raw:e
-  })).filter(e=>e.lat&&e.lon);
+  const r=await fetch('data/'+String(id).padStart(2,'0')+'.json',{cache:'no-cache'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  if(j.fecha)fecha=j.fecha;
+  return cache[id]=(j.e||[]).map(e=>{
+    const raw={};FUELS.forEach((f,i)=>raw[f]=e[6+i]);
+    return {n:title(e[0]),a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],raw};
+  });
 }
 function pos(){return new Promise((ok,ko)=>{
   if(!navigator.geolocation)return ko(new Error('Tu navegador no da ubicación.'));
@@ -125,7 +123,7 @@ function render(){
   if(!rows.length){st.textContent='No hay gasolineras con ese combustible a menos de '+r+' km. Prueba con un radio mayor.';list.innerHTML='';return}
   const min=Math.min(...rows.map(s=>s.p)),avg=rows.reduce((t,s)=>t+s.p,0)/rows.length;
   rows.sort(ord.value==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
-  st.textContent=rows.length+' gasolineras a menos de '+r+' km · media '+avg.toFixed(3)+' €/L';
+  st.textContent=rows.length+' gasolineras a menos de '+r+' km · media '+avg.toFixed(3)+' €/L'+(fecha?' · precios del '+fecha.slice(0,16):'');
   list.innerHTML=rows.slice(0,80).map(s=>{
     const best=s.p===min;
     const nav='https://www.google.com/maps/dir/?api=1&destination='+s.lat+','+s.lon;

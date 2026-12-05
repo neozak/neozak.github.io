@@ -26,17 +26,25 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json, os, time, urllib.request
-          URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
-          req = urllib.request.Request(URL, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 (gasolineras-cerca)"})
+          URLS = [
+              "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/",
+              "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/",
+          ]
+          H = {"Accept": "application/json", "Accept-Language": "es-ES,es;q=0.9",
+               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
           data = None
-          for i in range(4):
-              try:
-                  with urllib.request.urlopen(req, timeout=90) as r:
-                      data = json.load(r)
+          for i in range(3):
+              for URL in URLS:
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(URL, headers=H), timeout=90) as r:
+                          data = json.loads(r.read().decode("utf-8-sig"))
+                      print("Descargado de", URL)
+                      break
+                  except Exception as e:
+                      print("Fallo", URL, "->", repr(e))
+              if data:
                   break
-              except Exception as e:
-                  print("Intento", i + 1, "fallido:", e)
-                  time.sleep(15)
+              time.sleep(15)
           if not data or not data.get("ListaEESSPrecio"):
               raise SystemExit("No se pudieron descargar los precios")
 
