@@ -1,0 +1,81 @@
+name: Precios gasolineras
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # cada 30 minutos
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/gasolineras-precios.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gasolineras-precios
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar precios del Ministerio
+        run: |
+          python3 - <<'EOF'
+          import json, os, time, urllib.request
+          URL = "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/"
+          req = urllib.request.Request(URL, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 (gasolineras-cerca)"})
+          data = None
+          for i in range(4):
+              try:
+                  with urllib.request.urlopen(req, timeout=90) as r:
+                      data = json.load(r)
+                  break
+              except Exception as e:
+                  print("Intento", i + 1, "fallido:", e)
+                  time.sleep(15)
+          if not data or not data.get("ListaEESSPrecio"):
+              raise SystemExit("No se pudieron descargar los precios")
+
+          def n(s):
+              try:
+                  v = float(str(s or "").replace(",", "."))
+                  return v if v > 0 else None
+              except ValueError:
+                  return None
+
+          F = ["Precio Gasolina 95 E5", "Precio Gasolina 98 E5", "Precio Gasoleo A",
+               "Precio Gasoleo Premium", "Precio Gases licuados del petróleo"]
+          prov = {}
+          for e in data["ListaEESSPrecio"]:
+              lon = n(e.get("Longitud (WGS84)"))
+              lat = n(e.get("Latitud"))
+              if lat is None or lon is None:
+                  continue
+              row = [e.get("Rótulo", ""), e.get("Dirección", ""), e.get("Localidad") or e.get("Municipio", ""),
+                     e.get("Horario", ""), round(lat, 5), round(lon, 5)] + [n(e.get(f)) for f in F]
+              prov.setdefault(str(e.get("IDProvincia", "00")).zfill(2), []).append(row)
+
+          out = "gasolineras/data"
+          os.makedirs(out, exist_ok=True)
+          fecha = data.get("Fecha", "")
+          for pid, rows in prov.items():
+              with open(f"{out}/{pid}.json", "w", encoding="utf-8") as f:
+                  json.dump({"fecha": fecha, "e": rows}, f, ensure_ascii=False, separators=(",", ":"))
+          with open(f"{out}/meta.json", "w", encoding="utf-8") as f:
+              json.dump({"fecha": fecha, "total": sum(len(r) for r in prov.values())}, f)
+          print("OK", fecha, sum(len(r) for r in prov.values()), "gasolineras")
+          EOF
+
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add gasolineras/data
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Gasolineras: actualizar precios"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push
