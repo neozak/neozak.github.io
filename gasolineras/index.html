@@ -359,7 +359,7 @@ function render(){
   rows.sort(state.ord==='p'?(a,b)=>a.p-b.p||a.d-b.d:(a,b)=>a.d-b.d);
   sum.innerHTML='<div class="sum"><div class="g"><small>Más barata</small><b>'+eur(min)+' €</b></div><div><small>Media ('+rows.length+')</small><b>'+eur(avg)+' €</b></div>'+
     (state.mode==='e'
-      ?'<div class="wide">Con '+state.eu+' € en la más barata te dan <strong>'+eur(state.eu/min,2)+' L</strong>. En una gasolinera de precio medio esos litros te costarían '+eur(state.eu/min*avg,2)+' €: <b>ahorras '+eur(state.eu*(avg-min)/min,2)+' €</b></div></div>'
+      ?'<div class="wide">Con '+state.eu+' € en la más barata te dan <strong>'+eur(state.eu/min,2)+' L</strong> · ahorras <b>'+eur(state.eu*(avg-min)/min,2)+' €</b> frente a la media</div></div>'
       :'<div class="wide">'+state.lt+' L en la más barata: <strong>'+eur(min*state.lt,2)+' €</strong> · ahorras <b>'+eur((avg-min)*state.lt,2)+' €</b> frente a la media</div></div>');
   vw.hidden=false;$('lh').textContent=rows.length+' gasolineras a menos de '+r+' km'+(state.open?' · abiertas':'');
   if(state.view==='m'){list.hidden=true;mapv.hidden=false;rows.forEach(s=>s.avg=avg);drawMap(rows,min)}
