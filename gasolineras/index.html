@@ -129,7 +129,11 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .leaflet-popup-content .pp{font-size:22px;font-weight:700;margin:4px 0}
 .leaflet-popup-content a.go{display:inline-block;margin-top:6px;background:#007aff;color:#fff;text-decoration:none;font-weight:600;padding:7px 12px;border-radius:8px}
 .tabs{margin-bottom:12px}
-.tabs button{font-size:15px;padding:8px 2px}
+.tabs button{font-size:15px;padding:8px 2px;display:flex;align-items:center;justify-content:center;gap:7px}
+.ti{width:19px;height:19px;flex:none;color:var(--sec);transition:color .2s}
+.tabs button[data-v=g][aria-pressed=true] .ti{color:#05a165}
+.tabs button[data-v=p][aria-pressed=true] .ti{color:var(--blue)}
+.tabs button[aria-pressed=true] .ti rect+path{stroke:var(--seg)}
 .pill.u{background:#8e8e93}.pill.p{background:var(--blue)}.pill.c{background:#ff9500}
 .pr b.fr{color:var(--green)}.pr b.ps{color:var(--blue);font-size:16px}.pr b.un{color:var(--sec);font-size:16px}
 .pk .map i{background:#8e8e93}.pk.f .map i{background:var(--green)}.pk.p .map i{background:var(--blue)}.pk.c .map i{background:#ff9500}
@@ -147,7 +151,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 <div class="wrap">
   <div class="hd"><img src="logo.svg" alt="Logo de Gasofa"><h1>Gasofa</h1></div>
   <p class="tag" id="tag">Gasolina barata cerca de ti</p>
-  <div class="seg tabs" id="tab" role="group" aria-label="Qué buscas"><button data-v="g">⛽ Gasolina</button><button data-v="p">🅿️ Parking</button></div>
+  <div class="seg tabs" id="tab" role="group" aria-label="Qué buscas"><button data-v="g"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h5A2.5 2.5 0 0 1 15 4.5V20h.5a1 1 0 1 1 0 2h-11a1 1 0 1 1 0-2H5zM7.5 4a.5.5 0 0 0-.5.5V9h6V4.5a.5.5 0 0 0-.5-.5z" fill="currentColor" fill-rule="evenodd"/><path d="M15 8.5h1.2a1.8 1.8 0 0 1 1.8 1.8v6.2a1.25 1.25 0 0 0 2.5 0V8.8L17.8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Gasolina</button><button data-v="p"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M9.5 17.5v-11h3.6a3.3 3.3 0 0 1 0 6.6H9.5" fill="none" stroke="var(--cell)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Parking</button></div>
 
   <form class="search" id="sf" role="search">
     <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>

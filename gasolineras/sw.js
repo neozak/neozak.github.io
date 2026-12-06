@@ -1,4 +1,4 @@
-const CACHE = 'gasofa-v8';
+const CACHE = 'gasofa-v9';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'logo.svg'];
 
 self.addEventListener('install', e => {
