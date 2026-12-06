@@ -101,6 +101,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .tx .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .a{font-size:15px;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .m{font-size:13px;color:var(--sec);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .tx .m{white-space:normal}
 .op{color:var(--green);font-weight:600}.cl{color:var(--red);font-weight:600}
 .pill{display:inline-block;background:var(--green);color:#fff;font-size:11px;font-weight:600;border-radius:5px;padding:1px 5px;margin-right:4px;vertical-align:1px}
 .pr{flex:none;text-align:right;font-variant-numeric:tabular-nums}
@@ -127,6 +128,16 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .leaflet-popup-content b{font-size:16px}
 .leaflet-popup-content .pp{font-size:22px;font-weight:700;margin:4px 0}
 .leaflet-popup-content a.go{display:inline-block;margin-top:6px;background:#007aff;color:#fff;text-decoration:none;font-weight:600;padding:7px 12px;border-radius:8px}
+.tabs{margin-bottom:12px}
+.tabs button{font-size:15px;padding:8px 2px}
+.pill.u{background:#8e8e93}.pill.p{background:var(--blue)}.pill.c{background:#ff9500}
+.pr b.fr{color:var(--green)}.pr b.ps{color:var(--blue);font-size:16px}.pr b.un{color:var(--sec);font-size:16px}
+.pk .map i{background:#8e8e93}.pk.f .map i{background:var(--green)}.pk.p .map i{background:var(--blue)}.pk.c .map i{background:#ff9500}
+.pm.f span{background:#34c759;color:#fff}.pm.f span::after{border-top-color:#34c759}
+.pm.p span{background:#007aff;color:#fff}.pm.p span::after{border-top-color:#007aff}
+.pm.c span{background:#ff9500;color:#fff;opacity:1}.pm.c span::after{border-top-color:#ff9500}
+.pm.u span{background:#8e8e93;color:#fff}.pm.u span::after{border-top-color:#8e8e93}
+.note{font-size:13px;color:var(--sec);margin:8px 16px 0;line-height:1.4}
 .foot{font-size:12px;color:var(--sec);text-align:center;margin:18px 16px 0;line-height:1.5}
 .foot a{color:var(--sec)}
 </style>
@@ -135,7 +146,8 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 <div class="nav" id="nav"><div class="mini"><img src="logo.svg" alt="">Gasofa</div></div>
 <div class="wrap">
   <div class="hd"><img src="logo.svg" alt="Logo de Gasofa"><h1>Gasofa</h1></div>
-  <p class="tag">Gasolina barata cerca de ti</p>
+  <p class="tag" id="tag">Gasolina barata cerca de ti</p>
+  <div class="seg tabs" id="tab" role="group" aria-label="Qué buscas"><button data-v="g">⛽ Gasolina</button><button data-v="p">🅿️ Parking</button></div>
 
   <form class="search" id="sf" role="search">
     <svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -144,6 +156,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
   </form>
   <button class="btn" id="go"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>Cerca de mí</button>
 
+  <div id="gasui">
   <div class="group">
     <div class="opt"><div>Solo abiertas ahora<small>Según el horario publicado</small></div><label class="sw"><input type="checkbox" id="open" aria-label="Solo abiertas ahora"><span></span></label></div>
     <div class="opt"><div>Repostar por<small id="mh">Para calcular cuánto ahorras</small></div><div class="seg sm" id="mode" role="group" aria-label="Repostar por"><button data-v="l">Litros</button><button data-v="e">Euros</button></div></div>
@@ -159,6 +172,11 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
       <div class="seg" id="ord" role="group" aria-label="Ordenar"><button data-v="p">Precio</button><button data-v="d">Distancia</button></div>
     </div>
   </div>
+  </div>
+  <div id="parkui" hidden style="margin-top:14px">
+    <div class="seg" id="pf" role="group" aria-label="Qué parkings"><button data-v="f">Solo gratis</button><button data-v="a">Todos</button></div>
+    <div class="seg" id="prad" role="group" aria-label="Distancia"><button data-v="500">500 m</button><button data-v="1000">1 km</button><button data-v="2000">2 km</button></div>
+  </div>
   <div class="st" id="st"></div>
 
   <div id="favs"></div>
@@ -170,7 +188,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
   <div id="list"><div class="empty"><b>Encuentra gasolina barata</b>Pulsa «Cerca de mí» o busca una ciudad o código postal.</div></div>
   <div id="mapv" hidden></div>
 
-  <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Mapas y búsqueda © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+  <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Parkings, mapas y búsqueda © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sv" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol></svg>
@@ -189,8 +207,8 @@ const eur=(v,d=3)=>v.toFixed(d).replace('.',',');
 const keyOf=s=>s.lat+','+s.lon;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let stations=[],me=null,place='',cache={},fecha='',sem=0;
-const state=Object.assign({fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50,mode:'e',eu:20},LS.get('gasofa-prefs',{}));
+let stations=[],me=null,place='',cache={},fecha='',sem=0,stKey='';
+const state=Object.assign({tab:'g',pf:'f',prad:'1000',fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50,mode:'e',eu:20},LS.get('gasofa-prefs',{}));
 if(!state.v2){state.mode='e';state.v2=1}
 let favs=LS.get('gasofa-favs',[]); // [{k,p,n}]
 const save=()=>LS.set('gasofa-prefs',state);
@@ -224,12 +242,12 @@ function openNow(h,now=new Date()){
 }
 
 /* ---------- Controles ---------- */
-for(const k of ['fuel','rad','ord','view','mode']){
+for(const k of ['tab','pf','prad','fuel','rad','ord','view','mode']){
   const g=$(k);
   const sync=()=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===state[k]));
   if(!g.querySelector(`[data-v="${state[k]}"]`))state[k]=g.querySelector('button').dataset.v;
   sync();
-  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[k]=b.dataset.v;sync();save();render()});
+  g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state[k]=b.dataset.v;sync();save();k==='tab'?refresh():render()});
 }
 $('open').checked=!!state.open;
 $('open').addEventListener('change',e=>{state.open=e.target.checked;save();render()});
@@ -267,6 +285,19 @@ async function loadProv(id){
 }
 async function setPlace(lat,lon,label){
   me={lat,lon};place=label;
+  await ensureData();render();
+}
+async function ensureData(){
+  if(!me)return;
+  const mk=me.lat+','+me.lon;
+  if(state.tab==='p'){if(pkKey!==mk){await loadParks(me.lat,me.lon);pkKey=mk}}
+  else if(stKey!==mk){await loadStations(me.lat,me.lon);stKey=mk}
+}
+function refresh(){
+  render();
+  if(me)ensureData().then(render).catch(e=>{st.textContent=e.message});
+}
+async function loadStations(lat,lon){
   st.textContent='Cargando precios…';
   const near=PROV.map(p=>[p[0],km(lat,lon,p[1],p[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(p=>p[0]);
   const res=await Promise.allSettled(near.map(loadProv));
@@ -274,7 +305,136 @@ async function setPlace(lat,lon,label){
   stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(s=>{const k=keyOf(s);if(seen.has(k))return false;seen.add(k);return true});
   if(!stations.length)throw new Error('No se pudieron cargar los precios. Inténtalo de nuevo.');
   stations.forEach(s=>s.d=km(lat,lon,s.lat,s.lon));
-  render();
+}
+
+/* ---------- Parkings (OpenStreetMap · Overpass) ---------- */
+const OVERPASS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const KIND={surface:'Al aire libre',underground:'Subterráneo','multi-storey':'Edificio',street_side:'En la calle',lane:'En la calle',on_street:'En la calle',rooftop:'Azotea',layby:'Apartadero',sheds:'Cubierto',carports:'Cubierto'};
+function feeOf(t){
+  const f=(t.fee||'').toLowerCase().trim(),fc=(t['fee:conditional']||'').toLowerCase();
+  if(f==='no'||f==='free'||f==='none')return /yes\s*@/.test(fc)?'c':'f';
+  if(f==='yes'||f==='donation')return /no\s*@/.test(fc)?'c':'p';
+  if(f&&/\d/.test(f))return 'c'; // fee=Mo-Fr 09:00-20:00 → de pago solo en ese horario
+  if(!f&&/yes\s*@/.test(fc))return 'c';
+  if(!f&&/no\s*@/.test(fc))return 'c';
+  if(t.charge)return 'p';
+  return 'u';
+}
+function charge(c){
+  if(!c)return '';
+  return c.split(';')[0].trim()
+    .replace(/(\d+)\.(\d+)/g,'$1,$2').replace(/\s*(EUR|euros?)\b/gi,' €').replace(/€\s*\/\s*/g,'€/')
+    .replace(/\/\s*(hour|hora|h)\b/gi,'/h').replace(/\/\s*(day|día|dia|24h)\b/gi,'/día').replace(/\/\s*(minute|min)\b/gi,'/min')
+    .replace(/\/\s*(month|mes)\b/gi,'/mes').replace(/\s+/g,' ').slice(0,22);
+}
+function hours(h){
+  if(!h)return '';
+  if(/^\s*24\/7\s*$/.test(h))return 'Abierto 24 h';
+  return h.length>26?h.slice(0,25)+'…':h;
+}
+function stay(m){
+  if(!m)return '';
+  const n=m.match(/^\s*(\d+(?:[.,]\d+)?)\s*(minutes?|min|hours?|h|days?)?/i);
+  if(!n)return 'máx. '+m;
+  const v=n[1].replace('.',','),u=(n[2]||'min').toLowerCase();
+  return 'máx. '+v+(u.startsWith('h')?' h':u.startsWith('d')?' días':' min');
+}
+let parks=[],pkKey='',pkErr='';
+async function overpass(q){
+  let last;
+  for(const url of OVERPASS){
+    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),20000);
+    try{
+      const r=await fetch(url,{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'},signal:ac.signal});
+      clearTimeout(to);
+      if(r.ok)return await r.json();
+      last=new Error('HTTP '+r.status);
+    }catch(e){clearTimeout(to);last=e}
+  }
+  throw last||new Error('sin respuesta');
+}
+async function loadParks(lat,lon){
+  st.textContent='Buscando parkings…';
+  let j;
+  try{j=await overpass(`[out:json][timeout:25];nwr["amenity"="parking"](around:2000,${lat.toFixed(5)},${lon.toFixed(5)});out center tags qt;`)}
+  catch(e){throw new Error('El servicio de parkings no responde ahora mismo. Vuelve a intentarlo en un momento.')}
+  const seen=new Set();
+  parks=(j.elements||[]).map(e=>{
+    const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
+    if(la==null)return null;
+    const acc=(t.access||'').toLowerCase();
+    if(['private','no','permit','delivery','emergency'].includes(acc))return null;
+    if(t.parking==='garage_boxes'||t.parking==='disabled')return null;
+    const kind=KIND[t.parking]||'',calle=kind==='En la calle';
+    const street=t['addr:street']?t['addr:street']+(t['addr:housenumber']?' '+t['addr:housenumber']:''):'';
+    const p={
+      n:t.name||(calle?'Aparcamiento en la calle':kind==='Subterráneo'?'Parking subterráneo':'Parking'),
+      a:street||t.operator||'',
+      lat:la,lon:lo,d:km(lat,lon,la,lo),
+      fee:feeOf(t),ch:charge(t.charge),kind,
+      cap:+t.capacity||0,dis:+t['capacity:disabled']||0,
+      cli:acc==='customers',stay:stay(t.maxstay),h:hours(t.opening_hours),
+      op:t.name&&t.operator?t.operator:'',
+      cond:t['fee:conditional']||((t.fee||'').match(/\d/)?t.fee:'')
+    };
+    const k=la.toFixed(4)+','+lo.toFixed(4)+p.n;if(seen.has(k))return null;seen.add(k);
+    return p;
+  }).filter(Boolean);
+}
+const FEE={f:['Gratis','fr'],c:['Gratis a ratos','fr'],p:['De pago','ps'],u:['¿?','un']};
+function pkRow(p){
+  const [lab,cls]=FEE[p.fee];
+  const right=p.fee==='p'&&p.ch?'<b class="ps">'+esc(p.ch)+'</b><small>de pago</small>'
+    :p.fee==='u'?'<b class="un">Sin dato</b><small>de precio</small>'
+    :p.fee==='c'?'<b class="fr">Gratis</b><small>a ciertas horas</small>'
+    :'<b class="'+cls+'">'+lab+'</b>'+(p.cli?'<small>para clientes</small>':'');
+  const meta=[dist(p.d),p.kind,p.cap?p.cap+' plazas':'',p.stay,p.h].filter(Boolean).join(' · ');
+  const sub=[p.cli?'Solo clientes':'',p.dis?p.dis+' ♿':'',p.a,p.op].filter(Boolean).join(' · ');
+  return '<div class="it pk '+p.fee+'"><a class="lk" style="padding-right:14px" href="'+esc(appleMaps(p))+'" target="_blank" rel="noopener">'+
+    '<div class="map">'+thumb(p.lat,p.lon)+'</div>'+
+    '<div class="tx"><div class="n">'+esc(p.n)+'</div>'+(sub?'<div class="a">'+esc(sub)+'</div>':'')+'<div class="m">'+esc(meta)+'</div></div>'+
+    '<div class="pr">'+right+'</div></a></div>';
+}
+function renderPark(){
+  favsEl.innerHTML='';
+  if(!me){sum.innerHTML='';vw.hidden=true;mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="empty"><b>Aparca gratis cerca</b>Pulsa «Cerca de mí» o busca una ciudad, calle o código postal.</div>';return}
+  if(pkKey!==me.lat+','+me.lon){sum.innerHTML='';vw.hidden=true;mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="empty"><b>Buscando parkings…</b>Un momento.</div>';return}
+  const r=+state.prad/1000;
+  const near=parks.filter(p=>p.d<=r).sort((a,b)=>a.d-b.d);
+  const free=near.filter(p=>p.fee==='f'||p.fee==='c');
+  const nF=near.filter(p=>p.fee==='f').length,nC=near.filter(p=>p.fee==='c').length,nP=near.filter(p=>p.fee==='p').length,nU=near.filter(p=>p.fee==='u').length;
+  const rows=state.pf==='f'?free:near;
+  st.textContent='Cerca de '+place+' · datos de OpenStreetMap';
+  const f1=free.find(p=>!p.cli)||free[0];
+  sum.innerHTML='<div class="sum"><div class="g"><small>Gratis</small><b>'+(nF+nC)+'</b></div><div><small>De pago · sin dato</small><b>'+nP+' · '+nU+'</b></div>'+
+    (f1?'<div class="wide">El gratis más cercano: <strong>'+esc(f1.n)+'</strong> a <b>'+dist(f1.d)+'</b>'+(f1.kind?' · '+esc(f1.kind):'')+'</div>':'<div class="wide">No hay parkings marcados como gratis a menos de '+dist(r)+'.</div>')+'</div>';
+  const rl={500:'500 m',1000:'1 km',2000:'2 km'}[state.prad];
+  if(!rows.length){
+    vw.hidden=true;mapv.hidden=true;list.hidden=false;
+    list.innerHTML='<div class="empty"><b>Sin parkings gratis a menos de '+rl+'</b>'+(near.length?'Hay '+near.length+' parkings en total. Pulsa «Todos» para verlos'+(nU?' ('+nU+' no tienen dato de precio y podrían ser gratis)':'')+', o amplía la distancia.':'Prueba a ampliar la distancia.')+'</div>';
+    return;
+  }
+  vw.hidden=false;
+  $('lh').textContent=rows.length+(state.pf==='f'?' parkings gratis':' parkings')+' a menos de '+rl;
+  const note='<div class="note">'+(state.pf==='f'&&nU?(nU===1?'Otro parking no tiene':'Otros '+nU+' parkings no tienen')+' dato de precio (podría'+(nU===1?'':'n')+' ser gratis): míralo'+(nU===1?'':'s')+' en «Todos». ':'')+'Datos colaborativos: comprueba las señales al llegar.</div>';
+  if(state.view==='m'){list.hidden=true;mapv.hidden=false;drawPMap(rows);sum.insertAdjacentHTML('beforeend',note)}
+  else{mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="list">'+rows.slice(0,80).map(pkRow).join('')+'</div>'+note}
+}
+function drawPMap(rows){
+  if(!window.L){mapv.innerHTML='<div class="empty"><b>Mapa no disponible</b>Comprueba tu conexión.</div>';return}
+  initMap();
+  layer.clearLayers();
+  L.marker([me.lat,me.lon],{icon:L.divIcon({className:'me',iconSize:null}),interactive:false,zIndexOffset:-1000}).addTo(layer);
+  for(const p of rows.slice(0,400)){
+    const lab=p.fee==='f'||p.fee==='c'?'P gratis':p.fee==='p'?(p.ch||'P €'):'P ?';
+    const ic=L.divIcon({className:'pm '+p.fee,html:'<span>'+esc(lab)+'</span>',iconSize:null});
+    L.marker([p.lat,p.lon],{icon:ic,zIndexOffset:p.fee==='f'?1000:0}).addTo(layer)
+      .bindPopup(()=>'<b>'+esc(p.n)+'</b>'+(p.a?'<br>'+esc(p.a):'')+'<div class="pp">'+(p.fee==='f'?'Gratis':p.fee==='c'?'Gratis a ciertas horas':p.fee==='p'?(p.ch?esc(p.ch):'De pago'):'Precio desconocido')+'</div>'+
+        (p.cond?'<small>Pago: '+esc(p.cond)+'</small><br>':'')+
+        esc([dist(p.d),p.kind,p.cap?p.cap+' plazas':'',p.dis?p.dis+' ♿':'',p.stay,p.cli?'solo clientes':''].filter(Boolean).join(' · '))+(p.h?'<br>'+esc(p.h):'')+
+        '<br><a class="go" href="'+esc(appleMaps(p))+'" target="_blank" rel="noopener">Cómo llegar</a>');
+  }
+  setTimeout(()=>{lmap.invalidateSize();lmap.setView([me.lat,me.lon],{500:16,1000:15,2000:14}[state.prad]||15)},0);
 }
 function pos(){return new Promise((ok,ko)=>{
   if(!navigator.geolocation)return ko(new Error('Este navegador no permite obtener la ubicación.'));
@@ -381,13 +541,19 @@ function row(s,min,avg){
     '<button class="star" data-fav="'+esc(k)+'" aria-pressed="'+fav+'" aria-label="'+(fav?'Quitar de favoritas':'Añadir a favoritas')+'"><svg fill="none"><use href="#sv"/></svg></button></div>';
 }
 function renderFavs(){
+  if(state.tab==='p'){favsEl.innerHTML='';return}
   const f=+state.fuel;
   const fs=favStations().map(s=>({...s,p:s.pr[f]}));
   favsEl.innerHTML=fs.length?'<div class="lbl">Favoritas · '+FUELN[f]+'</div><div class="list">'+fs.map(s=>row(s,null,null)).join('')+'</div>':'';
 }
+const TAG={g:'Gasolina barata cerca de ti',p:'Parkings gratis cerca de ti'};
 function render(){
+  const P=state.tab==='p';
+  $('gasui').hidden=P;$('parkui').hidden=!P;$('tag').textContent=TAG[state.tab];
+  if(P)return renderPark();
   amtUI();renderFavs();
-  if(!me)return;
+  if(!me){sum.innerHTML='';vw.hidden=true;mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="empty"><b>Encuentra gasolina barata</b>Pulsa «Cerca de mí» o busca una ciudad o código postal.</div>';return}
+  if(stKey!==me.lat+','+me.lon){sum.innerHTML='';vw.hidden=true;mapv.hidden=true;list.hidden=false;list.innerHTML='<div class="empty"><b>Cargando precios…</b>Un momento.</div>';return}
   const f=+state.fuel,r=+state.rad;
   let rows=stations.filter(s=>s.d<=r&&s.pr[f]).map(s=>({...s,p:s.pr[f]}));
   const nAll=rows.length;
@@ -412,13 +578,15 @@ function render(){
 
 /* ---------- Mapa ---------- */
 let lmap=null,layer=null;
+function initMap(){
+  if(lmap)return;
+  lmap=L.map(mapv,{zoomControl:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmap);
+  layer=L.layerGroup().addTo(lmap);
+}
 function drawMap(rows,min){
   if(!window.L){mapv.innerHTML='<div class="empty"><b>Mapa no disponible</b>Comprueba tu conexión.</div>';return}
-  if(!lmap){
-    lmap=L.map(mapv,{zoomControl:false});
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(lmap);
-    layer=L.layerGroup().addTo(lmap);
-  }
+  initMap();
   layer.clearLayers();
   L.marker([me.lat,me.lon],{icon:L.divIcon({className:'me',iconSize:null}),interactive:false,zIndexOffset:-1000}).addTo(layer);
   for(const s of rows.slice(0,300)){
@@ -433,7 +601,7 @@ function drawMap(rows,min){
   setTimeout(()=>{lmap.invalidateSize();lmap.setView([me.lat,me.lon],{3:13,10:11,25:10}[state.rad]||11)},0);
 }
 
-loadFavs();
+render();loadFavs();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
