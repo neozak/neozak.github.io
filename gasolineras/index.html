@@ -156,6 +156,31 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .note{font-size:13px;color:var(--sec);margin:8px 16px 0;line-height:1.4}
 .foot{font-size:12px;color:var(--sec);text-align:center;margin:18px 16px 0;line-height:1.5}
 .foot a{color:var(--sec)}
+
+/* ---------- Ficha con foto ---------- */
+.shb{position:fixed;inset:0;z-index:3000;background:#0007;display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s}
+.shb.on{opacity:1}
+.sh{width:100%;max-width:680px;max-height:92vh;overflow:auto;background:var(--bg);border-radius:14px 14px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 16px);transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.shb.on .sh{transform:none}
+.sh .gr{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 10px}
+.sh .hh{display:flex;align-items:flex-start;gap:10px}
+.sh .hh div{flex:1}
+.sh h2{font-size:22px;margin:0;line-height:1.2}
+.sh .ad{color:var(--sec);font-size:15px;margin-top:2px}
+.sh .x{all:unset;flex:none;width:30px;height:30px;border-radius:50%;background:var(--fill);display:grid;place-items:center;cursor:pointer;color:var(--sec);font-size:17px;font-weight:600}
+.ph{position:relative;margin:12px 0 8px;border-radius:12px;overflow:hidden;background:#e5e3df;aspect-ratio:16/10}
+.ph iframe,.ph img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.ph i{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 1px 4px #0008}
+.ph .ld{position:absolute;inset:0;display:grid;place-items:center;color:#3c3c4399;font-size:15px}
+.ph small{position:absolute;right:6px;bottom:5px;font-size:10px;color:#fff;text-shadow:0 0 3px #000}
+.sh .seg{margin-bottom:6px}
+.sh .hint{font-size:13px;color:var(--sec);margin:0 2px 12px}
+.sh .kv{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sh .kv b{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+.sh .kv span{color:var(--sec);font-size:15px}
+.sh .btn{text-decoration:none;margin-top:8px}
+.sh .btn.g2{background:var(--cell);color:var(--blue)}
+.leaflet-popup-content a.go.ph2{background:#5856d6}
 </style>
 </head>
 <body>
@@ -217,6 +242,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
   <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Parkings, mapas y búsqueda © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
 </div>
 
+<div class="shb" id="shb" hidden><div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shn"></div></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="sv" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17.1l-5.7 3.1 1.2-6.3L2.8 9.5l6.4-.8z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol></svg>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -510,6 +536,55 @@ function favStations(){
   const by=new Map(Object.values(cache).flat().map(s=>[keyOf(s),s]));
   return favs.map(f=>by.get(f.k)).filter(Boolean).map(s=>({...s,d:me?km(me.lat,me.lon,s.lat,s.lon):null}));
 }
+
+/* ---------- Ficha con foto de la gasolinera ---------- */
+const shb=$('shb'),sh=$('sh');
+const svURL=s=>'https://maps.google.com/maps?layer=c&cbll='+s.lat+','+s.lon+'&cbp=12,0,0,0,0&output=svembed';
+const satURL=s=>{const dy=.00055,dx=dy*1.6/Math.cos(s.lat*Math.PI/180);
+  return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox='+(s.lon-dx)+','+(s.lat-dy)+','+(s.lon+dx)+','+(s.lat+dy)+'&bboxSR=4326&imageSR=3857&size=800,500&format=jpg&f=image'};
+const gPhotos=s=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([s.n,s.a,s.l].filter(Boolean).join(', '));
+let shS=null;
+function phView(v){
+  const ph=$('ph');if(!ph||!shS)return;
+  sh.querySelectorAll('#phv button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+  ph.innerHTML=v==='c'
+    ?'<div class="ld">Cargando vista de calle…</div><iframe src="'+esc(svURL(shS))+'" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="Vista de calle"></iframe>'
+    :'<div class="ld">Cargando foto aérea…</div><img alt="Foto aérea de la gasolinera" src="'+esc(satURL(shS))+'" onerror="this.previousSibling.textContent=\'Foto no disponible\';this.remove()"><i></i><small>Imagen © Esri</small>';
+  $('phh').textContent=v==='c'?'Arrastra para mirar alrededor. Si no se ve bien, prueba «Desde arriba» o las fotos de Google Maps.':'Vista desde el satélite; el punto azul es la gasolinera.';
+  state.phv=v;save();
+}
+function openSheet(s){
+  shS=s;const k=keyOf(s),o=openNow(s.h),fav=isFav(k);
+  const go=s.href||appleMaps(s);
+  sh.innerHTML='<div class="gr"></div><div class="hh"><div><h2 id="shn">'+esc(s.n)+'</h2><div class="ad">'+esc(s.a)+', '+esc(s.l)+'</div></div><button class="x" id="shx" aria-label="Cerrar">✕</button></div>'+
+    '<div class="ph" id="ph"></div>'+
+    '<div class="seg" id="phv" role="group" aria-label="Tipo de foto"><button data-v="c">Vista de calle</button><button data-v="s">Desde arriba</button></div>'+
+    '<p class="hint" id="phh"></p>'+
+    '<div class="kv">'+(s.p?'<b>'+eur(s.p)+' €/L</b>':'')+'<span>'+[s.rt?esc(s.rt):dist(s.d),o===true?'Abierta ahora':o===false?'Cerrada ahora':esc(s.h)].filter(Boolean).join(' · ')+'</span></div>'+
+    '<a class="btn" href="'+esc(go)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3L3 10.5l7.5 3L13.5 21z"/></svg>'+(s.href?'Ruta con parada':'Cómo llegar')+'</a>'+
+    '<a class="btn g2" href="'+esc(gPhotos(s))+'" target="_blank" rel="noopener">Ver fotos en Google Maps</a>'+
+    '<button class="btn g2" data-fav="'+esc(k)+'" data-sh="1">'+(fav?'★ Quitar de favoritas':'☆ Añadir a favoritas')+'</button>';
+  shb.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>shb.classList.add('on')));
+  document.body.style.overflow='hidden';
+  phView(state.phv||'c');
+  if(lmap)lmap.closePopup();
+}
+function closeSheet(){
+  if(shb.hidden)return;
+  shb.classList.remove('on');document.body.style.overflow='';
+  setTimeout(()=>{shb.hidden=true;sh.innerHTML='';shS=null},280);
+}
+shb.addEventListener('click',e=>{
+  if(e.target===shb||e.target.closest('#shx'))return closeSheet();
+  const b=e.target.closest('#phv button');if(b)phView(b.dataset.v);
+  if(e.target.closest('[data-sh]'))setTimeout(closeSheet,0);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-st]');if(!a)return;
+  const s=byKey.get(a.dataset.st);if(!s)return;
+  e.preventDefault();openSheet(s);
+});
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-fav]');if(!b)return;
   e.preventDefault();const s=byKey.get(b.dataset.fav);if(s)toggleFav(s);
@@ -564,7 +639,7 @@ function row(s,min,avg){
   else if(avg!=null){const dl=(avg-s.p)*state.lt;sv=dl>=0.005?'<small class="sv">−'+eur(dl,2)+' €</small>':dl<=-0.005?'<small>+'+eur(-dl,2)+' €</small>':'<small>= media</small>'}
   const ob=ownBest(s,+state.fuel);
   const meta=(best?'<span class="pill">Más barata</span>':'')+(s.bn&&!best?'<span class="pill p">Mejor con desvío</span>':'')+[s.rt?esc(s.rt):dist(s.d),openTxt(o)||esc(s.h),ob!=null&&!s.rt?'mejor día: '+DN[ob].slice(0,3):''].filter(Boolean).join(' · ');
-  return '<div class="it'+(best?' best':'')+'"><a class="lk" href="'+esc(s.href||appleMaps(s))+'" target="_blank" rel="noopener">'+
+  return '<div class="it'+(best?' best':'')+'"><a class="lk" data-st="'+esc(k)+'" href="'+esc(s.href||appleMaps(s))+'" target="_blank" rel="noopener">'+
     '<div class="map">'+thumb(s.lat,s.lon)+'</div>'+
     '<div class="tx"><div class="n">'+esc(s.n)+'</div><div class="a">'+esc(s.a)+', '+esc(s.l)+'</div><div class="m">'+meta+'</div></div>'+
     '<div class="pr"><b>'+(s.p?eur(s.p):'—')+'</b>'+sv+'</div></a>'+
@@ -618,8 +693,8 @@ function stMarker(s,min){
   L.marker([s.lat,s.lon],{icon:ic,zIndexOffset:best||s.bn?1000:0}).addTo(layer)
     .bindPopup(()=>'<b>'+esc(s.n)+'</b><br>'+esc(s.a)+', '+esc(s.l)+'<div class="pp">'+eur(s.p)+' €/L</div>'+(state.mode==='e'?state.eu+' € = '+eur(state.eu/s.p,2)+' L'+(s.avg!=null?' · ahorras '+eur(Math.max(0,state.eu*(s.avg-s.p)/s.p),2)+' €':'')+'<br>':'')+(s.rt?esc(s.rt):dist(s.d))+(o!=null?' · '+(o?'Abierta':'Cerrada'):'')+
       (ownBest(s,+state.fuel)!=null?'<br>Suele estar más barata el '+DN[ownBest(s,+state.fuel)]:'')+
-      (s.href?'<br><a class="go" href="'+esc(s.href)+'" target="_blank" rel="noopener">Ruta con parada</a> <a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener" style="background:#8e8e93">Solo ir aquí</a>'
-        :'<br><a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">Cómo llegar</a> <a class="go" href="#" data-fav="'+esc(k)+'" style="background:#8e8e93">'+(isFav(k)?'★ Quitar':'☆ Favorita')+'</a>'));
+      (s.href?'<br><a class="go" href="'+esc(s.href)+'" target="_blank" rel="noopener">Ruta con parada</a> <a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener" style="background:#8e8e93">Solo ir aquí</a> <a class="go ph2" href="#" data-st="'+esc(k)+'">Foto</a>'
+        :'<br><a class="go" href="'+esc(appleMaps(s))+'" target="_blank" rel="noopener">Cómo llegar</a> <a class="go" href="#" data-fav="'+esc(k)+'" style="background:#8e8e93">'+(isFav(k)?'★ Quitar':'☆ Favorita')+'</a> <a class="go ph2" href="#" data-st="'+esc(k)+'">Foto</a>'));
 }
 let lmap=null,layer=null;
 function initMap(){
