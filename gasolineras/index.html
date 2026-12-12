@@ -3,8 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f2f7" id="tc">
+<meta name="color-scheme" content="light dark">
+<script>
+/* Tema: auto (sigue al iPhone), claro u oscuro. Se aplica antes de pintar para que no parpadee. */
+(function(){
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  function pref(){try{return localStorage.getItem('gasofa.theme')||'auto'}catch(e){return 'auto'}}
+  function apply(){
+    var p=pref(),d=p==='dark'||(p==='auto'&&mq.matches),r=document.documentElement;
+    r.dataset.theme=d?'dark':'light';r.dataset.pref=p;
+    var m=document.getElementById('tc');if(m)m.content=d?'#000000':'#f2f2f7';
+  }
+  window.gasofaTheme={pref:pref,set:function(v){try{localStorage.setItem('gasofa.theme',v)}catch(e){}apply()}};
+  if(mq.addEventListener)mq.addEventListener('change',apply);else if(mq.addListener)mq.addListener(apply);
+  apply();
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Gasofa">
@@ -16,7 +31,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
 :root{--bg:#f2f2f7;--cell:#fff;--ink:#000;--sec:#3c3c4399;--sep:#3c3c434a;--fill:#7676801f;--seg:#fff;--blue:#007aff;--green:#34c759;--red:#ff3b30;--yel:#ffcc00;--bar:#f2f2f7cc}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--cell:#1c1c1e;--ink:#fff;--sec:#ebebf599;--sep:#54545899;--fill:#7676803d;--seg:#636366;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--yel:#ffd60a;--bar:#000000cc}}
+:root{color-scheme:light;--tile:#e5e3df;--pin:#fff;--pink:#000}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--cell:#1c1c1e;--ink:#fff;--sec:#ebebf599;--sep:#54545899;--fill:#7676803d;--seg:#636366;--blue:#0a84ff;--green:#30d158;--red:#ff453a;--yel:#ffd60a;--bar:#000000cc;--tile:#2c2c2e;--pin:#2c2c2e;--pink:#fff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -31,6 +47,11 @@ button,input{font:inherit;color:inherit}
 .nav .mini img{width:22px;height:22px;border-radius:5px}
 .wrap{max-width:680px;margin:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 32px)}
 .hd{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.hd h1{flex:1}
+.thm{all:unset;box-sizing:border-box;flex:none;width:38px;height:38px;border-radius:50%;background:var(--fill);color:var(--ink);display:grid;place-items:center;cursor:pointer;position:relative}
+.thm svg{width:21px;height:21px}
+.thm:active{opacity:.6}
+.thm b{position:absolute;right:-2px;bottom:-2px;font-size:9px;font-weight:700;background:var(--blue);color:#fff;border-radius:6px;padding:1px 3px;line-height:1.2}
 .hd img{width:44px;height:44px;border-radius:10px;box-shadow:0 2px 8px #05a16540}
 h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .tag{font-size:15px;color:var(--sec);margin:0 0 14px}
@@ -120,8 +141,8 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 #list{margin-top:14px}
 #mapv{height:62vh;min-height:360px;border-radius:12px;overflow:hidden;background:var(--cell)}
 .pm{background:none;border:0}
-.pm span{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#000;font:600 12px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:9px;box-shadow:0 2px 6px #0000004d;white-space:nowrap}
-.pm span::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
+.pm span{position:absolute;transform:translate(-50%,-100%);background:var(--pin);color:var(--pink);font:600 12px/1 -apple-system,system-ui,sans-serif;padding:5px 7px;border-radius:9px;box-shadow:0 2px 6px #0000004d;white-space:nowrap}
+.pm span::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-top-color:var(--pin);border-bottom:0}
 .pm.b span{background:#34c759;color:#fff}.pm.b span::after{border-top-color:#34c759}
 .pm.x span{opacity:.55}
 .me{width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%;background:#007aff;border:3px solid #fff;box-shadow:0 0 0 6px #007aff33}
@@ -181,12 +202,25 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .sh .btn{text-decoration:none;margin-top:8px}
 .sh .btn.g2{background:var(--cell);color:var(--blue)}
 .leaflet-popup-content a.go.ph2{background:#5856d6}
+
+/* ---------- Modo oscuro ---------- */
+.map,.ph{background:var(--tile)}
+[data-theme=dark] .leaflet-tile-pane,[data-theme=dark] .map img{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.7)}
+[data-theme=dark] .leaflet-container{background:#1c1c1e}
+[data-theme=dark] .leaflet-popup-content-wrapper,[data-theme=dark] .leaflet-popup-tip{background:#2c2c2e;color:#fff;box-shadow:0 3px 14px #000a}
+[data-theme=dark] .leaflet-popup-close-button{color:#ebebf599!important}
+[data-theme=dark] .leaflet-control-attribution{background:#1c1c1ecc!important;color:#ebebf599}
+[data-theme=dark] .leaflet-control-attribution a{color:#0a84ff}
+[data-theme=dark] .leaflet-bar a{background:#2c2c2e;color:#fff;border-color:#48484a}
+[data-theme=dark] .ph .ld{color:#ebebf599}
+[data-theme=dark] .seg button[aria-pressed=true]{box-shadow:0 3px 8px #0000004d}
+[data-theme=dark] .hd img{box-shadow:0 2px 10px #05a16566}
 </style>
 </head>
 <body>
 <div class="nav" id="nav"><div class="mini"><img src="logo.svg" alt="">Gasofa</div></div>
 <div class="wrap">
-  <div class="hd"><img src="logo.svg" alt="Logo de Gasofa"><h1>Gasofa</h1></div>
+  <div class="hd"><img src="logo.svg" alt="Logo de Gasofa"><h1>Gasofa</h1><button class="thm" id="thm" type="button"></button></div>
   <p class="tag" id="tag">Gasolina barata cerca de ti</p>
   <div class="seg tabs" id="tab" role="group" aria-label="Qué buscas"><button data-v="g"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2h5A2.5 2.5 0 0 1 15 4.5V20h.5a1 1 0 1 1 0 2h-11a1 1 0 1 1 0-2H5zM7.5 4a.5.5 0 0 0-.5.5V9h6V4.5a.5.5 0 0 0-.5-.5z" fill="currentColor" fill-rule="evenodd"/><path d="M15 8.5h1.2a1.8 1.8 0 0 1 1.8 1.8v6.2a1.25 1.25 0 0 0 2.5 0V8.8L17.8 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Gasolina</button><button data-v="p"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M9.5 17.5v-11h3.6a3.3 3.3 0 0 1 0 6.6H9.5" fill="none" stroke="var(--cell)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Parking</button><button data-v="r"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18.5" r="2.6" fill="currentColor"/><circle cx="18.5" cy="5.5" r="2.6" fill="currentColor"/><path d="M8.5 18.5h6.8a3.2 3.2 0 0 0 0-6.4H8.7a3.2 3.2 0 0 1 0-6.4h6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Ruta</button></div>
 
@@ -849,6 +883,22 @@ function drawRouteMap(rows,min){
 
 render();loadFavs();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+<script>
+/* ---------- Tema ---------- */
+{
+  const b=document.getElementById('thm');
+  const IC={
+    auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>',
+    light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',
+    dark:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1z"/></svg>'
+  };
+  const NM={auto:'Automático (como el iPhone)',light:'Claro',dark:'Oscuro'};
+  const NEXT={auto:'dark',dark:'light',light:'auto'};
+  const paint=()=>{const p=gasofaTheme.pref();b.innerHTML=IC[p]+(p==='auto'?'<b>A</b>':'');b.setAttribute('aria-label','Tema: '+NM[p]+'. Pulsa para cambiar');b.title='Tema: '+NM[p]};
+  b.addEventListener('click',()=>{gasofaTheme.set(NEXT[gasofaTheme.pref()]);paint();const t=document.getElementById('st');if(t){const o=t.textContent;t.textContent='Tema: '+NM[gasofaTheme.pref()];clearTimeout(b._t);b._t=setTimeout(()=>{if(t.textContent.startsWith('Tema: '))t.textContent=o},1600)}});
+  paint();
 }
 </script>
 </body>
