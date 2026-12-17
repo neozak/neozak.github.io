@@ -7,6 +7,7 @@ on:
   push:
     paths:
       - ".github/workflows/gasolineras-precios.yml"
+      - ".github/scripts/gasolineras_precios.py"
 
 permissions:
   contents: write
@@ -18,75 +19,12 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
       - name: Descargar precios del Ministerio
-        run: |
-          python3 - <<'EOF'
-          import json, os, time, urllib.request
-          BASES = [
-              "https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/",
-              "https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/",
-          ]
-          H = {"Accept": "application/json", "Accept-Language": "es-ES,es;q=0.9",
-               "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
-
-          def get(pid):
-              for intento in range(3):
-                  for base in BASES:
-                      try:
-                          with urllib.request.urlopen(urllib.request.Request(base + pid, headers=H), timeout=60) as r:
-                              return json.loads(r.read().decode("utf-8-sig"))
-                      except Exception as e:
-                          print("Fallo", pid, base.split("/")[2], repr(e))
-                  time.sleep(5 * (intento + 1))
-              return None
-
-          def n(s):
-              try:
-                  v = float(str(s or "").replace(",", "."))
-                  return v if v > 0 else None
-              except ValueError:
-                  return None
-
-          def c(s):
-              try:
-                  return float(str(s or "").replace(",", "."))
-              except ValueError:
-                  return None
-
-          F = ["Precio Gasolina 95 E5", "Precio Gasolina 98 E5", "Precio Gasoleo A",
-               "Precio Gasoleo Premium", "Precio Gases licuados del petróleo"]
-          out = "gasolineras/data"
-          os.makedirs(out, exist_ok=True)
-          total, ok, fecha = 0, 0, ""
-          for i in range(1, 53):
-              pid = str(i).zfill(2)
-              d = get(pid)
-              if not d or not d.get("ListaEESSPrecio"):
-                  print("Sin datos para", pid, "- se mantiene el fichero anterior")
-                  continue
-              fecha = d.get("Fecha", fecha)
-              rows = []
-              for e in d["ListaEESSPrecio"]:
-                  lat, lon = c(e.get("Latitud")), c(e.get("Longitud (WGS84)"))
-                  if lat is None or lon is None:
-                      continue
-                  rows.append([e.get("Rótulo", ""), e.get("Dirección", ""), e.get("Localidad") or e.get("Municipio", ""),
-                               e.get("Horario", ""), round(lat, 5), round(lon, 5)] + [n(e.get(f)) for f in F] + [e.get("IDEESS")])
-              with open(f"{out}/{pid}.json", "w", encoding="utf-8") as f:
-                  json.dump({"fecha": d.get("Fecha", ""), "e": rows}, f, ensure_ascii=False, separators=(",", ":"))
-              total += len(rows); ok += 1
-              print(pid, len(rows))
-              time.sleep(0.5)
-          if ok == 0:
-              raise SystemExit("No se pudieron descargar los precios")
-          with open(f"{out}/meta.json", "w", encoding="utf-8") as f:
-              json.dump({"fecha": fecha, "provincias": ok, "total": total}, f)
-          print("OK", fecha, ok, "provincias,", total, "gasolineras")
-          EOF
+        run: python3 -u .github/scripts/gasolineras_precios.py
 
       - name: Guardar cambios
         run: |
