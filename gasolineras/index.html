@@ -383,6 +383,17 @@ async function loadProv(id){
   const w=await dia;
   return cache[id]=(j.e||[]).map(e=>({n:title(e[0])||'Gasolinera',a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],pr:e.slice(6,11),pv:id,w:w[e[4]+','+e[5]]||null}));
 }
+// Provincias con gasolineras a menos de R km de alguno de los puntos (celdas de 0,25°).
+// Si no se puede leer zonas.json, las 4 con el centro más cercano a cada punto.
+let zonas=null;
+const cercanas=(p,n)=>PROV.map(v=>[v[0],km(p.lat,p.lon,v[1],v[2])]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(v=>v[0]);
+async function provCerca(pts,R){
+  if(!zonas)try{const r=await fetch('data/zonas.json',{cache:'no-cache'});if(r.ok)zonas=await r.json()}catch(e){}
+  if(!zonas)return [...new Set(pts.flatMap(p=>cercanas(p,4)))];
+  const en=(v,a)=>Math.max(a/4,Math.min((a+1)/4,v));
+  const ids=PROV.map(v=>v[0]).filter(id=>(zonas[id]||[]).some(([a,o])=>pts.some(p=>Math.abs(p.lat-en(p.lat,a))*110<=R&&km(p.lat,p.lon,en(p.lat,a),en(p.lon,o))<=R)));
+  return ids.length?ids:cercanas(pts[0],1);
+}
 async function setPlace(lat,lon,label){
   me={lat,lon};place=label;
   await ensureData();render();
@@ -399,7 +410,7 @@ function refresh(){
 }
 async function loadStations(lat,lon){
   st.textContent='Cargando precios…';
-  const near=PROV.map(p=>[p[0],km(lat,lon,p[1],p[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).map(p=>p[0]);
+  const near=await provCerca([{lat,lon}],26);
   const res=await Promise.allSettled(near.map(loadProv));
   const seen=new Set();
   stations=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).filter(s=>{const k=keyOf(s);if(seen.has(k))return false;seen.add(k);return true});
@@ -826,14 +837,14 @@ async function findRoute(){
   st.textContent='Calculando la ruta…';
   const r=await osrm(o,d);
   const R=buildRoute(r.geometry.coordinates);
-  // Provincias que toca la ruta: las 3 más cercanas a un punto cada ~10 km
-  const ids=new Set();let next=0;
+  // Provincias que toca la ruta: con gasolineras a ≤5 km, mirando un punto cada ~10 km (de ahí el margen)
+  const pp=[];let next=0;
   for(const p of R.pts){
     if(p.c<next&&p!==R.pts[R.pts.length-1])continue;next=p.c+10;
-    PROV.map(v=>[v[0],km(p.lat,p.lon,v[1],v[2])]).sort((a,b)=>a[1]-b[1]).slice(0,3).forEach(v=>ids.add(v[0]));
+    pp.push(p);
   }
   st.textContent='Cargando precios en el camino…';
-  const res=await Promise.allSettled([...ids].map(loadProv));
+  const res=await Promise.allSettled((await provCerca(pp,16)).map(loadProv));
   const seen=new Set(),near=[];
   for(const s of res.filter(x=>x.status==='fulfilled').flatMap(x=>x.value)){
     const k=keyOf(s);if(seen.has(k))continue;seen.add(k);

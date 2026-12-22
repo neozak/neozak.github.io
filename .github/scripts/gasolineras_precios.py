@@ -9,6 +9,7 @@ que no se pueda descargar conserva el fichero anterior.
 """
 import collections
 import json
+import math
 import os
 import time
 import urllib.request
@@ -172,6 +173,21 @@ def geoportal(pids):
     return por_prov
 
 
+def zonas(pids):
+    """zonas.json: celdas de 0,25 grados donde cada provincia tiene gasolineras.
+    La app lo usa para saber qué provincias cargar alrededor de un punto."""
+    z = {}
+    for pid in pids:
+        try:
+            with open(f"{OUT}/{pid}.json", encoding="utf-8") as f:
+                celdas = {(math.floor(r[4] * 4), math.floor(r[5] * 4)) for r in json.load(f)["e"]}
+        except (OSError, ValueError, KeyError):
+            continue
+        z[str(int(pid))] = sorted(map(list, celdas))
+    with open(f"{OUT}/zonas.json", "w", encoding="utf-8") as f:
+        json.dump(z, f, separators=(",", ":"))
+
+
 def main():
     global FIN
     os.makedirs(OUT, exist_ok=True)
@@ -231,6 +247,7 @@ def main():
             pass
     with open(f"{OUT}/meta.json", "w", encoding="utf-8") as f:
         json.dump({"fecha": fecha, "provincias": prov, "total": total}, f)
+    zonas(pids)
     print("OK", fecha, len(hechas), "provincias actualizadas,", total, "gasolineras publicadas")
 
 
