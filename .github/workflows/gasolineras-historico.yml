@@ -2,7 +2,7 @@ name: Gasolineras · histórico y mejor día
 
 on:
   schedule:
-    - cron: "17 */2 * * *"  # cada 2 h: la foto diaria se guarda una vez, a mediodía; el resto rellena huecos
+    - cron: "17 */2 * * *"  # cada 2 h: rellena huecos y recalcula; la foto diaria la guarda el workflow de precios
   workflow_dispatch:
     inputs:
       max_backfill:
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Foto diaria y rellenar huecos con el histórico
+      - name: Rellenar huecos con el histórico
         env:
           MAX_BACKFILL: ${{ github.event.inputs.max_backfill || '60' }}
         run: python3 -u .github/scripts/gasolineras_historico.py recoger
