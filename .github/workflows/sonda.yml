@@ -1,0 +1,13 @@
+name: Sonda Geoportal
+on:
+  push:
+    branches: [prueba-geoportal]
+permissions:
+  contents: read
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -u .github/scripts/sonda.py
