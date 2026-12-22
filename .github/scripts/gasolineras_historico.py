@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Gasofa: histórico diario de precios y «mejor día para repostar».
 
-1. Guarda una foto diaria de los precios en gasolineras/hist/AAAA-MM-DD.json
-   (a partir de gasolineras/data/*.json, que actualiza el workflow de precios).
+1. Guarda una foto diaria de los precios en gasolineras/hist/AAAA-MM-DD.json.
+   La toma el workflow de precios (paso «foto») tras cada descarga: la última del
+   día sustituye a las anteriores, como en el histórico oficial.
 2. Rellena los días que falten de las últimas semanas con el histórico
    oficial del Ministerio (EstacionesTerrestresHist).
 3. Calcula, para cada gasolinera y combustible, cuánto se desvía de media el
@@ -79,9 +80,6 @@ def foto_de_hoy():
         return
     if fd != hoy():
         print("Los precios no son de hoy (", fd, "): no se guarda foto")
-        return
-    if os.path.exists(ruta(fd)) or not 12 <= datetime.now(TZ).hour < 16:
-        print("Foto de hoy ya guardada o fuera de la franja de mediodía")
         return
     precios = {}
     for fn in glob.glob(f"{DATA}/[0-9][0-9].json"):
@@ -236,8 +234,9 @@ def comprobar():
 if __name__ == "__main__":
     import sys
     paso = sys.argv[1] if len(sys.argv) > 1 else "todo"
-    if paso in ("recoger", "todo"):
+    if paso in ("foto", "todo"):
         foto_de_hoy()
+    if paso in ("recoger", "todo"):
         rellenar()
         purgar()
     if paso in ("calcular", "todo"):

@@ -26,11 +26,14 @@ jobs:
       - name: Descargar precios del Ministerio
         run: python3 -u .github/scripts/gasolineras_precios.py
 
+      - name: Foto del día para el histórico
+        run: python3 -u .github/scripts/gasolineras_historico.py foto
+
       - name: Guardar cambios
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add gasolineras/data
+          git add gasolineras/data gasolineras/hist
           if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
           git commit -m "Gasolineras: actualizar precios"
           git pull --rebase origin "${GITHUB_REF_NAME}"
