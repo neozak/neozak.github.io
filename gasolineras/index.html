@@ -203,6 +203,9 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
 .sh .btn.g2{background:var(--cell);color:var(--blue)}
 .leaflet-popup-content a.go.ph2{background:#5856d6}
 
+.old{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#ff95001f;font-size:15px;line-height:1.35}
+.old b{display:block}
+
 /* ---------- Modo oscuro ---------- */
 .map,.ph{background:var(--tile)}
 [data-theme=dark] .leaflet-tile-pane,[data-theme=dark] .map img{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(.7)}
@@ -263,6 +266,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
     <div class="seg" id="prad" role="group" aria-label="Distancia"><button data-v="500">500 m</button><button data-v="1000">1 km</button><button data-v="2000">2 km</button></div>
   </div>
   <div class="st" id="st"></div>
+  <div class="old" id="old" role="status" hidden></div>
 
   <div id="favs"></div>
   <div id="sum"></div>
@@ -273,7 +277,7 @@ h1{font-size:34px;font-weight:700;letter-spacing:.01em;margin:0;line-height:1.2}
   <div id="list"><div class="empty"><b>Encuentra gasolina barata</b>Pulsa «Cerca de mí» o busca una ciudad o código postal.</div></div>
   <div id="mapv" hidden></div>
 
-  <div class="foot">Precios oficiales del Ministerio, actualizados cada 30 min.<br>Parkings, mapas y búsqueda © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+  <div class="foot">Precios oficiales del Ministerio. La fecha de los precios sale en cada búsqueda.<br>Parkings, mapas y búsqueda © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
 </div>
 
 <div class="shb" id="shb" hidden><div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shn"></div></div>
@@ -293,7 +297,7 @@ const eur=(v,d=3)=>v.toFixed(d).replace('.',',');
 const keyOf=s=>s.lat+','+s.lon;
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let stations=[],me=null,place='',cache={},fecha='',sem=0,stKey='';
+let stations=[],me=null,place='',cache={},fecha='',vieja=null,sem=0,stKey='';
 const state=Object.assign({tab:'g',pf:'f',prad:'1000',fuel:'0',rad:'10',ord:'p',view:'l',open:false,lt:50,mode:'e',eu:20,dev:'3',ro:'',rd:''},LS.get('gasofa-prefs',{}));
 if(!state.v2){state.mode='e';state.v2=1}
 let favs=LS.get('gasofa-favs',[]); // [{k,p,n}]
@@ -354,6 +358,16 @@ $('lm').addEventListener('click',()=>step(-1));
 $('lp').addEventListener('click',()=>step(1));
 const nav=$('nav');addEventListener('scroll',()=>nav.classList.toggle('sc',scrollY>40),{passive:true});
 
+/* ---------- Aviso de precios antiguos ---------- */
+const fechaMs=t=>{const m=String(t).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);return m?new Date(+m[3],m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)).getTime():0};
+function avisoViejo(){
+  const h=vieja?(Date.now()-vieja)/36e5:0,el=$('old');
+  el.hidden=state.tab==='p'||h<=24;
+  if(el.hidden)return;
+  const d=Math.floor(h/24),f=new Date(vieja).toLocaleDateString('es-ES',{day:'numeric',month:'long'});
+  el.innerHTML='<b>Precios de hace '+(d===1?'1 día':d+' días')+'</b>Son del '+esc(f)+' y pueden haber cambiado. Compruébalos en la gasolinera antes de repostar.';
+}
+
 /* ---------- Datos ---------- */
 async function loadDia(nn){
   try{const r=await fetch('data/dia/'+nn+'.json',{cache:'no-cache'});if(!r.ok)return {};const j=await r.json();if(j.sem>sem)sem=j.sem;return j.e||{}}
@@ -365,7 +379,7 @@ async function loadProv(id){
   const dia=loadDia(nn);
   const r=await fetch('data/'+nn+'.json',{cache:'no-cache'});
   if(!r.ok)throw new Error('HTTP '+r.status);
-  const j=await r.json();if(j.fecha)fecha=j.fecha;
+  const j=await r.json();if(j.fecha){fecha=j.fecha;const t=fechaMs(fecha);if(t&&(!vieja||t<vieja))vieja=t}
   const w=await dia;
   return cache[id]=(j.e||[]).map(e=>({n:title(e[0])||'Gasolinera',a:title(e[1]),l:title(e[2]),h:e[3]||'',lat:e[4],lon:e[5],pr:e.slice(6,11),pv:id,w:w[e[4]+','+e[5]]||null}));
 }
@@ -564,7 +578,7 @@ function toggleFav(s){
 async function loadFavs(){
   const ids=[...new Set(favs.map(f=>f.p))];
   await Promise.allSettled(ids.map(loadProv));
-  renderFavs();
+  avisoViejo();renderFavs();
 }
 function favStations(){
   const by=new Map(Object.values(cache).flat().map(s=>[keyOf(s),s]));
@@ -691,6 +705,7 @@ function render(){
   $('gasui').hidden=P;$('parkui').hidden=!P;$('tag').textContent=TAG[state.tab];
   $('rf').hidden=!RT;$('sf').hidden=RT;$('go').hidden=RT;$('rad').hidden=RT;$('dev').hidden=!RT;
   $('ord').querySelector('[data-v=d]').textContent=RT?'Por km':'Distancia';
+  avisoViejo();
   if(P)return renderPark();
   amtUI();
   if(RT)return renderRoute();

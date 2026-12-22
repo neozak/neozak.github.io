@@ -52,3 +52,6 @@ jobs:
             sleep 15
           done
           exit 1
+
+      - name: Comprobar que entran datos nuevos
+        run: python3 -u .github/scripts/gasolineras_historico.py comprobar

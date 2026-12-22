@@ -24,6 +24,7 @@ DIA = f"{DATA}/dia"
 DIAS = int(os.environ.get("DIAS", "56"))                  # ventana de análisis (8 semanas)
 MAX_BACKFILL = int(os.environ.get("MAX_BACKFILL", "60"))  # días como máximo a rellenar por ejecución
 MAX_MINUTOS = float(os.environ.get("MAX_MINUTOS", "40"))  # tiempo máximo rellenando por ejecución
+MAX_RETRASO = 3                                           # días sin datos nuevos antes de avisar
 MIN_MUESTRAS = 3                                          # semanas mínimas por día de la semana
 TZ = ZoneInfo("Europe/Madrid")
 
@@ -148,8 +149,24 @@ def rellenar():
             print("Día", d, "incompleto (", ok, "provincias): se reintentará")
 
 
+def ultimo_dia():
+    """Último día con datos guardados, o None si no hay histórico."""
+    dias = []
+    for fn in glob.glob(f"{HIST}/*.json"):
+        try:
+            dias.append(date.fromisoformat(os.path.basename(fn)[:10]))
+        except ValueError:
+            pass
+    return max(dias, default=None)
+
+
 def purgar():
-    limite = hoy() - timedelta(days=DIAS + 3)
+    # Se cuenta desde el último día con datos, no desde hoy: si dejan de entrar
+    # precios nuevos, el histórico se conserva en vez de vaciarse día a día.
+    ultimo = ultimo_dia()
+    if ultimo is None:
+        return
+    limite = ultimo - timedelta(days=DIAS + 3)
     for fn in glob.glob(f"{HIST}/*.json"):
         try:
             if date.fromisoformat(os.path.basename(fn)[:10]) < limite:
@@ -176,7 +193,7 @@ def patron(serie):
 
 
 def calcular():
-    desde = hoy() - timedelta(days=DIAS)
+    desde = (ultimo_dia() or hoy()) - timedelta(days=DIAS)
     dias = {}
     for fn in sorted(glob.glob(f"{HIST}/*.json")):
         try:
@@ -207,6 +224,15 @@ def calcular():
     print("Patrón calculado para", total, "gasolineras,", semanas, "semanas")
 
 
+# ---------- 4. Vigilancia ----------
+def comprobar():
+    """Falla (workflow en rojo) si el histórico lleva demasiados días sin datos nuevos."""
+    ultimo = ultimo_dia()
+    if ultimo is None or (hoy() - ultimo).days > MAX_RETRASO:
+        raise SystemExit(f"El histórico no recibe datos nuevos: el último día guardado es {ultimo}")
+    print("Histórico al día:", ultimo)
+
+
 if __name__ == "__main__":
     import sys
     paso = sys.argv[1] if len(sys.argv) > 1 else "todo"
@@ -216,3 +242,5 @@ if __name__ == "__main__":
         purgar()
     if paso in ("calcular", "todo"):
         calcular()
+    if paso == "comprobar":
+        comprobar()
