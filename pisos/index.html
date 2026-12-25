@@ -347,6 +347,7 @@ header.app .search-now .note{text-align:left}
         <div class="chips">
           <label class="chip"><input type="checkbox" id="f-fav"> Solo favoritos</label>
           <label class="chip"><input type="checkbox" id="f-hide"> Ocultar descartados</label>
+          <label class="chip"><input type="checkbox" id="f-old"> Ver también las de más de 14 días</label>
         </div>
         <button class="link-btn" id="f-reset" type="button">Quitar filtros</button>
       </div>
@@ -480,7 +481,7 @@ function priceFor(a){
   return p && cap ? Math.min(p, cap) : (p || cap);
 }
 
-const DEFAULTS = {mode:'venta', region:'', town:'', tipo:'', price:{venta:250000, alquiler:0}, rooms:0, m2:0, sort:'best', fav:false, hide:true, terraza:false, ascensor:false, garaje:false};
+const DEFAULTS = {mode:'venta', region:'', town:'', tipo:'', price:{venta:250000, alquiler:0}, rooms:0, m2:0, sort:'best', fav:false, hide:true, old:false, terraza:false, ascensor:false, garaje:false};
 let S = load();
 function load(){
   try{
@@ -503,6 +504,12 @@ const zoneById = id => ZONES.find(z => z.id === id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl = u => /^https:\/\//.test(u || '') ? u : '';
 // "Nuevo": found in the latest morning search. Price drop: previous price stored by the daily task.
+// Listings found more than 14 days before the latest report are hidden unless they are favorites or S.old is on
+function isOld(l){
+  if(!INFORME || !INFORME.fecha || !l.encontrado) return false;
+  const limite = new Date(INFORME.fecha + 'T12:00:00'); limite.setDate(limite.getDate() - 14);
+  return new Date(l.encontrado + 'T12:00:00') < limite;
+}
 function isNew(l){ return !!(INFORME && INFORME.fecha && l.encontrado === INFORME.fecha); }
 function drop(l){ return l.precioAnterior && l.precio && l.precioAnterior > l.precio ? l.precioAnterior - l.precio : 0; }
 const ICON = {
@@ -554,7 +561,8 @@ function baseMatch(l){
     && (!S.rooms || !l.hab || l.hab >= S.rooms)
     && (!S.m2 || !l.m2 || l.m2 >= S.m2)
     && (!S.fav || l.marca === 'fav')
-    && (!S.hide || l.marca !== 'descartado');
+    && (!S.hide || l.marca !== 'descartado')
+    && (S.old || l.marca === 'fav' || !isOld(l));
 }
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let Q = '';
@@ -823,7 +831,7 @@ function renderCalc(){
 }
 
 /* ---------- Filters ---------- */
-function activeFilters(){ return [S.price[S.mode] > 0, !!S.tipo, S.rooms > 0, S.m2 > 0, S.fav, S.sort !== 'best'].filter(Boolean).length; }
+function activeFilters(){ return [S.price[S.mode] > 0, !!S.tipo, S.rooms > 0, S.m2 > 0, S.fav, S.old, S.sort !== 'best'].filter(Boolean).length; }
 function renderFilters(){
   for(const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', b.dataset.mode === S.mode);
   $('f-price').value = S.price[S.mode] || '';
@@ -835,6 +843,7 @@ function renderFilters(){
   $('f-sort').value = S.sort;
   $('f-fav').checked = S.fav;
   $('f-hide').checked = S.hide;
+  $('f-old').checked = S.old;
   for(const k of ['terraza','ascensor','garaje']) $('x-' + k).checked = S[k];
   const n = activeFilters();
   $('filter-count').hidden = !n;
@@ -842,7 +851,7 @@ function renderFilters(){
 }
 function refresh(){ save(); renderFilters(); renderData(); renderCards(); }
 function resetFilters(){
-  Object.assign(S, {region:'', town:'', tipo:'', rooms:0, m2:0, sort:'best', fav:false});
+  Object.assign(S, {region:'', town:'', tipo:'', rooms:0, m2:0, sort:'best', fav:false, old:false});
   Q = ''; $('q').value = ''; $('qinfo').textContent = '';
   S.price[S.mode] = 0;
   refresh();
@@ -880,6 +889,7 @@ $('favnav').addEventListener('click', () => {
   $('feed-title').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
 });
 $('f-hide').addEventListener('change', e => { S.hide = e.target.checked; refresh(); });
+$('f-old').addEventListener('change', e => { S.old = e.target.checked; refresh(); });
 for(const k of ['terraza','ascensor','garaje']) $('x-' + k).addEventListener('change', e => { S[k] = e.target.checked; save(); renderCards(); });
 for(const id of ['c-price','c-m2','c-zone']) $(id).addEventListener('input', renderCalc);
 function renderFilterCount(){ const n = activeFilters(); $('filter-count').hidden = !n; $('filter-count').textContent = n; }
